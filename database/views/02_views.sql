@@ -1,5 +1,8 @@
 USE YurtYonetimSistemi;
 GO
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 CREATE OR ALTER VIEW yys.vw_ActiveResidents
 AS
 SELECT s.StudentId, s.StudentNumber, s.FirstName, s.LastName, s.Email,

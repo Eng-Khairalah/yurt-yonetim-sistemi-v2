@@ -1,6 +1,9 @@
 -- Phase 3 direct SQL acceptance matrix for every installed user-table trigger.
 -- Run only against an isolated YYS database with one active SystemAdministrator.
 -- All fixtures are transaction-scoped and rolled back; no seeded/user records are changed.
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 SET NOCOUNT ON;
 SET XACT_ABORT OFF;
 

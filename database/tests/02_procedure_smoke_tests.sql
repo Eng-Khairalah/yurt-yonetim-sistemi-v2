@@ -1,6 +1,9 @@
 -- Run with sqlcmd -S <server> -d <isolated-database> -E -C -b -i this-file.
 -- Preconditions: the schema and seed have been installed and one administrator exists.
 -- Every successful-path fixture is enclosed in an outer transaction and rolled back.
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 

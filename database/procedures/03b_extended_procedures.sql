@@ -1,5 +1,8 @@
 USE YurtYonetimSistemi;
 GO
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 CREATE OR ALTER PROCEDURE yys.usp_BootstrapAdmin
     @UserName NVARCHAR(80),
     @Email NVARCHAR(254),

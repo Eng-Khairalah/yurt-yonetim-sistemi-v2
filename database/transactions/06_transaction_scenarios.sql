@@ -1,5 +1,8 @@
 USE YurtYonetimSistemi;
 GO
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 -- The outer transaction is only a demo harness so a successful procedure result can be checked and rolled back.

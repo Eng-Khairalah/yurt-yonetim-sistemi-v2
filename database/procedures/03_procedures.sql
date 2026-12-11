@@ -1,5 +1,8 @@
 USE YurtYonetimSistemi;
 GO
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 CREATE OR ALTER PROCEDURE yys.usp_RegisterStudent
     @StudentNumber NVARCHAR(24),
     @FirstName NVARCHAR(80),
