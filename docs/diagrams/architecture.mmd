@@ -1,0 +1,19 @@
+flowchart LR
+    Browser[React 19 + TypeScript + Vite]
+    API[ASP.NET Core .NET 10 API]
+    App[Application contracts]
+    Domain[Domain rules]
+    Infra[Dapper SQL infrastructure]
+    SQL[(SQL Server · yys schema)]
+
+    Browser -->|HTTPS · JSON · HTTP-only cookie · CSRF header| API
+    API --> App
+    API --> Infra
+    API --> Domain
+    Infra --> App
+    Infra -->|parameterized queries · stored procedures| SQL
+
+    SQL --> Tables[25 normalized tables]
+    SQL --> Views[5 reporting views]
+    SQL --> Procedures[Transactional procedures]
+    SQL --> Triggers[Integrity and audit triggers]

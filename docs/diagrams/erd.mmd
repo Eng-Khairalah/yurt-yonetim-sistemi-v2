@@ -1,0 +1,73 @@
+erDiagram
+    UNIVERSITIES ||--o{ DEPARTMENTS : contains
+    UNIVERSITIES ||--o{ STUDENTS : enrolls
+    DEPARTMENTS o|--o{ STUDENTS : studies
+    USERS o|--o| STUDENTS : account
+    DORMITORIES ||--o{ BUILDINGS : contains
+    BUILDINGS ||--o{ FLOORS : contains
+    FLOORS ||--o{ ROOMS : contains
+    ROOM_TYPES ||--o{ ROOMS : classifies
+    ROOMS ||--o{ BEDS : contains
+    STUDENTS ||--o{ PLACEMENTS : history
+    BEDS ||--o{ PLACEMENTS : assigned
+    PLACEMENTS ||--o| ROOM_TRANSFERS : from
+    PLACEMENTS ||--o| ROOM_TRANSFERS : to
+    STUDENTS ||--o{ STUDENT_FEES : owes
+    FEE_TYPES ||--o{ STUDENT_FEES : classifies
+    STUDENT_FEES ||--o{ PAYMENTS : ledger
+    PAYMENTS o|--o| PAYMENTS : reverses
+    STUDENTS ||--o{ LEAVE_REQUESTS : requests
+    STUDENTS ||--o{ ACCESS_LOGS : moves
+    POSITIONS ||--o{ EMPLOYEES : assigns
+    EMPLOYEES ||--o{ EMPLOYEE_ASSIGNMENTS : duty
+    DORMITORIES ||--o{ EMPLOYEE_ASSIGNMENTS : location
+    STUDENTS ||--o| DEPARTURES : departure
+    USERS ||--o{ USER_ROLES : has
+    ROLES ||--o{ USER_ROLES : grants
+    USERS o|--o{ AUDIT_LOGS : acts
+
+    UNIVERSITIES {
+        int UniversityId PK
+        nvarchar Name
+        nvarchar City
+    }
+    DEPARTMENTS {
+        int DepartmentId PK
+        int UniversityId FK
+        nvarchar Name
+    }
+    STUDENTS {
+        int StudentId PK
+        nvarchar StudentNumber UK
+        int UniversityId FK
+        int DepartmentId FK
+        int UserId FK
+        nvarchar Status
+    }
+    PLACEMENTS {
+        bigint PlacementId PK
+        int StudentId FK
+        int BedId FK
+        date StartDate
+        date EndDate
+    }
+    BEDS {
+        int BedId PK
+        int RoomId FK
+        nvarchar Status
+    }
+    STUDENT_FEES {
+        bigint StudentFeeId PK
+        int StudentId FK
+        int FeeTypeId FK
+        decimal Amount
+        date DueDate
+    }
+    PAYMENTS {
+        bigint PaymentId PK
+        bigint StudentFeeId FK
+        decimal Amount
+        nvarchar PaymentKind
+        bigint ReversesPaymentId FK
+    }
+

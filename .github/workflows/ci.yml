@@ -1,0 +1,96 @@
+name: YYS CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD || format('YysCI!{0}R{1}', github.run_id, github.run_attempt) }}
+        ports:
+          - 1433:1433
+    env:
+      MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD || format('YysCI!{0}R{1}', github.run_id, github.run_attempt) }}
+      YYS_TEST_CONNECTION: "Server=127.0.0.1,1433;Database=YurtYonetimSistemi;User ID=sa;Password=${{ secrets.MSSQL_SA_PASSWORD || format('YysCI!{0}R{1}', github.run_id, github.run_attempt) }};Encrypt=false;TrustServerCertificate=true"
+      SQLSERVER_CONTAINER_ID: ${{ job.services.sqlserver.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mask disposable SQL password
+        shell: bash
+        run: echo "::add-mask::$MSSQL_SA_PASSWORD"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Wait for disposable SQL Server
+        shell: bash
+        run: |
+          for attempt in $(seq 1 30); do
+            if docker exec -e SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" "$SQLSERVER_CONTAINER_ID" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q "SELECT 1"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "SQL Server did not become ready" >&2
+          exit 1
+
+      - name: Initialize SQL Server
+        shell: bash
+        run: |
+          set -e
+          for script in \
+            database/00_create_database.sql \
+            database/schema/01_schema.sql \
+            database/views/02_views.sql \
+            database/procedures/03_procedures.sql \
+            database/procedures/03b_extended_procedures.sql \
+            database/triggers/04_triggers.sql \
+            database/seed/05_seed.sql; do
+            docker cp "$GITHUB_WORKSPACE/$script" "$SQLSERVER_CONTAINER_ID:/tmp/$(basename "$script")"
+            docker exec -e SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" "$SQLSERVER_CONTAINER_ID" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -i "/tmp/$(basename "$script")"
+          done
+
+      - name: Run SQL trigger and transaction scenarios
+        shell: bash
+        run: |
+          for script in database/tests/01_trigger_tests.sql database/transactions/06_transaction_scenarios.sql; do
+            docker cp "$GITHUB_WORKSPACE/$script" "$SQLSERVER_CONTAINER_ID:/tmp/$(basename "$script")"
+            docker exec -e SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" "$SQLSERVER_CONTAINER_ID" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -i "/tmp/$(basename "$script")"
+          done
+
+      - name: Run .NET tests
+        run: dotnet test backend/YYS.sln --configuration Release
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Lint frontend
+        working-directory: frontend
+        run: npm run lint
+      - name: Run frontend tests
+        working-directory: frontend
+        run: npm test -- --reporter=verbose
+      - name: Install Playwright Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Run browser smoke tests
+        working-directory: frontend
+        run: npm run e2e
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build

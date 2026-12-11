@@ -1,0 +1,36 @@
+node_modules/
+dist/
+coverage/
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+.env
+.env.*
+!.env.example
+*.log
+playwright-report/
+test-results/
+frontend/phase3-keyboard-results/
+.yys-run/
+tmp/
+
+# Local academic bundle and course materials stay available on this machine.
+/submission/
+/2026_2027_VTYS_Proje.pdf
+
+# Database stores and backups are never source-control artifacts.
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.trn
+
+# Phase 2/3 UAT captures include test-only records; publish clean Demo screenshots instead.
+/docs/screenshots/phase2/
+/docs/screenshots/phase3/
+
+# Earlier UAT capture contains test-user details; retain only in the local submission bundle.
+/docs/screenshots/demo/dashboard-before-chart.png
