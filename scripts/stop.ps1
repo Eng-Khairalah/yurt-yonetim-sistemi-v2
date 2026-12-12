@@ -1,9 +1,13 @@
 [CmdletBinding()]
-param()
+param(
+    [ValidatePattern('^processes(?:\.[A-Za-z0-9_-]+)?\.json$')]
+    [string]$ProcessStateFile = 'processes.json'
+)
+
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$statePath = Join-Path $root '.yys-run/processes.json'
+$statePath = Join-Path (Join-Path $root '.yys-run') $ProcessStateFile
 if (-not (Test-Path -LiteralPath $statePath)) {
     Write-Host 'No YYS process state file found; no process was stopped.'
     return

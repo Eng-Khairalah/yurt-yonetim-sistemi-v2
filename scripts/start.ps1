@@ -3,7 +3,10 @@ param(
     [ValidateRange(1024, 65535)]
     [int]$ApiPort = 5055,
     [ValidateRange(1024, 65535)]
-    [int]$FrontendPort = 5173
+    [int]$FrontendPort = 5173,
+    [ValidatePattern('^processes(?:\.[A-Za-z0-9_-]+)?\.json$')]
+    [string]$ProcessStateFile = 'processes.json',
+    [switch]$SkipBuild
 )
 
 $ErrorActionPreference = 'Stop'
@@ -12,7 +15,7 @@ $apiProject = Join-Path $root 'backend/src/YYS.API/YYS.API.csproj'
 $apiExe = Join-Path $root 'backend/src/YYS.API/bin/Release/net10.0/YYS.API.exe'
 $viteEntry = Join-Path $root 'frontend/node_modules/vite/bin/vite.js'
 $runDirectory = Join-Path $root '.yys-run'
-$statePath = Join-Path $runDirectory 'processes.json'
+$statePath = Join-Path $runDirectory $ProcessStateFile
 
 foreach ($toolName in @('dotnet', 'node', 'npm')) {
     if (-not (Get-Command $toolName -ErrorAction SilentlyContinue)) {
@@ -47,18 +50,25 @@ if (-not $env:YYS_BOOTSTRAP_TOKEN) {
 }
 
 New-Item -ItemType Directory -Path $runDirectory -Force | Out-Null
-Write-Host 'Building the YYS API in Release mode…'
+if ($SkipBuild) {
+    Write-Host 'Build skipped as requested; using the existing Release API output.'
+} else {
+    Write-Host 'Building the YYS API in Release mode…'
     & dotnet build $apiProject --configuration Release --verbosity minimal
-if ($LASTEXITCODE -ne 0) { throw 'API build failed. Resolve the build error before starting the services.' }
+    if ($LASTEXITCODE -ne 0) { throw 'API build failed. Resolve the build error before starting the services.' }
+}
 if (-not (Test-Path -LiteralPath $apiExe)) { throw "API executable was not produced at '$apiExe'." }
 
-$apiLog = Join-Path $runDirectory 'api.log'
-$viteLog = Join-Path $runDirectory 'frontend.log'
+$logSuffix = if ($ProcessStateFile -eq 'processes.json') { '' } else { '-' + [System.IO.Path]::GetFileNameWithoutExtension($ProcessStateFile).Replace('processes.', '') }
+$apiLog = Join-Path $runDirectory "api$logSuffix.log"
+$viteLog = Join-Path $runDirectory "frontend$logSuffix.log"
+$apiErrorLog = Join-Path $runDirectory "api$logSuffix-error.log"
+$frontendErrorLog = Join-Path $runDirectory "frontend$logSuffix-error.log"
 $apiProcess = $null
 $viteProcess = $null
 try {
-    $apiProcess = Start-Process -FilePath $apiExe -WorkingDirectory $root -PassThru -WindowStyle Hidden -RedirectStandardOutput $apiLog -RedirectStandardError (Join-Path $runDirectory 'api-error.log')
-    $viteProcess = Start-Process -FilePath (Get-Command node).Source -ArgumentList @($viteEntry, '--host', '127.0.0.1', '--port', "$FrontendPort", '--strictPort') -WorkingDirectory (Join-Path $root 'frontend') -PassThru -WindowStyle Hidden -RedirectStandardOutput $viteLog -RedirectStandardError (Join-Path $runDirectory 'frontend-error.log')
+    $apiProcess = Start-Process -FilePath $apiExe -WorkingDirectory $root -PassThru -WindowStyle Hidden -RedirectStandardOutput $apiLog -RedirectStandardError $apiErrorLog
+    $viteProcess = Start-Process -FilePath (Get-Command node).Source -ArgumentList @($viteEntry, '--host', '127.0.0.1', '--port', "$FrontendPort", '--strictPort', '--bypass-lock') -WorkingDirectory (Join-Path $root 'frontend') -PassThru -WindowStyle Hidden -RedirectStandardOutput $viteLog -RedirectStandardError $frontendErrorLog
     @{
         root = $root
         api = @{ processId = $apiProcess.Id; commandMarker = $apiExe }
