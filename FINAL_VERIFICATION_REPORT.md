@@ -253,6 +253,6 @@ This file retains the Phase 2 results above as a historical record. The current 
 - Turkish date/confirmation handling, student edit initialization, audit labels, searchable student/bed controls, data pagination, dashboard currency labels, and Demo screenshots are documented in [`HUMAN_UAT_FINDINGS.md`](docs/acceptance/HUMAN_UAT_FINDINGS.md) and [`PHASE5_UIUX_REFINEMENT.md`](docs/acceptance/PHASE5_UIUX_REFINEMENT.md).
 - Latest completed local suite: .NET Release build; 4 unit tests; 8 SQL integration tests; frontend lint; 15 Vitest tests; TypeScript/Vite production build; SQL-backed Playwright UAT with 27 business interactions; login/keyboard 2/2.
 - The academic report now lists keys for all 25 relations and explains alternate keys, conditional filtered indexes, and the principal functional dependencies and decomposition.
-- GitHub publication, actual hosted workflow status, and any external authentication or network blocker are recorded in [`GITHUB_PUBLICATION_REPORT.md`](GITHUB_PUBLICATION_REPORT.md). No production deployment is performed.
+- Human review Demo remains running at http://localhost:5173; backend health/readiness and Swagger at http://localhost:5055 returned HTTP 200. It uses local SQL Server Express instance lpc:localhost\SQLEXPRESS and YYS_Demo; no Phase 2/3 or Demo database was reset or reseeded during publication. GitHub publication is complete; hosted CI run 48994108092 passed on commit 01cf5cfa4faaee4d17684765bf64eff5580a5d65. No production deployment was performed.
 
 

@@ -15,12 +15,12 @@
 | Otomatik testler | Backend, `frontend/src`, `frontend/e2e` | PASS — .NET 4 birim + 8 SQL entegrasyon; Vitest 15; 27 akışlı browser E2E; login/klavye 2 |
 | İnsan kabul bulguları | [`HUMAN_UAT_FINDINGS.md`](docs/acceptance/HUMAN_UAT_FINDINGS.md) | PASS for listed scope — 10 bulgu ve kalan sınırlar listelendi |
 | UI/UX ve frontend raporu | [`PHASE5_UIUX_REFINEMENT.md`](docs/acceptance/PHASE5_UIUX_REFINEMENT.md), [`FRONTEND_REENGINEERING_REPORT.md`](docs/acceptance/FRONTEND_REENGINEERING_REPORT.md) | PASS — değişiklik ve kanıt özeti mevcut |
-| Gerçek ekran görüntüleri | [`docs/screenshots/demo/`](docs/screenshots/demo/) | PASS — Phase 2/Phase 5 grafik karşılaştırması, açık, koyu ve 390px mobil |
+| Gerçek ekran görüntüleri | [docs/screenshots/demo/](docs/screenshots/demo/) | PASS — fictional Demo light/dark/390px mobile captures; earlier UAT capture with test-user details is retained locally and excluded from public GitHub |
 | Önceki Phase 2/3 kanıtları | [`docs/screenshots/phase2/`](docs/screenshots/phase2/), [`docs/screenshots/phase3/`](docs/screenshots/phase3/) | PASS — yerel submission bundle içinde korunur; public GitHub kapsamından hariçtir |
 | Kurulum ve test kılavuzu | [`README.md`](README.md), [`.env.example`](.env.example), [`scripts/`](scripts/) | PASS — Windows PowerShell komutları ve sır saklama uyarıları mevcut |
 | Yerel submission bundle | [`submission/README.md`](submission/README.md) | PASS — güncel kod, raporlar, özgün PDF ve Phase 2/3/5 kanıtları içerir; son dosya sayısı aşağıdaki güncel ölçümde kaydedilir |
 | Özgün üniversite şartnamesi | `submission/2026_2027_VTYS_Proje.pdf` | PASS — yerel bundle'da korunur; public depoya eklenmez |
-| GitHub yayını ve Actions | [`GITHUB_PUBLICATION_REPORT.md`](GITHUB_PUBLICATION_REPORT.md) | Nihai branch, commit, görünürlük ve gerçek workflow durumu/engeli raporda kayıtlıdır |
+| GitHub yayını ve Actions | [GITHUB_PUBLICATION_REPORT.md](GITHUB_PUBLICATION_REPORT.md) | PASS — public repository, main branch, hosted workflow run 48994108092 succeeded |
 | Dış production deployment | — | Yapılmadı; kapsam dışı |
 
 ## Yerel doğrulama
@@ -34,4 +34,4 @@
 
 Son içerik/test doğrulama tarihi: **2026-12-12**.
 
-- Bundle file count: 172 files, including the original course PDF.
+- Bundle file count: 173 files, including the original course PDF.

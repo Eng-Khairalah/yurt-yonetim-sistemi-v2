@@ -16,8 +16,8 @@
 | Frontend checks | ESLint passed; 15 Vitest tests across 6 files; TypeScript and Vite production build passed | PASS |
 | Browser verification | SQL-backed Playwright journey passed (27 business interactions); login/keyboard 2/2 passed; Demo smoke verified SQL-backed statistics, theme changes, six responsive widths, and no failed local requests after authentication startup | PASS |
 | Academic 3NF analysis | Key and alternate-key catalogue for all 25 tables, filtered-index semantics, dependencies and decomposition documented in the report | PASS — schema-level analysis, not external review |
-| Local demo | Separate `YYS_Demo`; original Phase 2/3 databases preserved; database-backed stats checked | PASS |
-| GitHub publication and hosted CI | See [`GITHUB_PUBLICATION_REPORT.md`](GITHUB_PUBLICATION_REPORT.md) for authenticated account, repository existence, branch/commit and hosted run or precise blocker | Current state recorded in linked report |
+| Local demo | Separate YYS_Demo; 60 students, 60 placements, 50 active residents, 50 payments, 8 leave requests, and one demo administrator; Phase 2/3 databases preserved | PASS — app remains running at http://localhost:5173 with API at http://localhost:5055 and Swagger at http://localhost:5055/swagger for manual review |
+| GitHub publication and hosted CI | Public repository on main; run 48994108092 succeeded for commit 01cf5cfa4faaee4d17684765bf64eff5580a5d65 | PASS — exact run, fixes, and scope in [GITHUB_PUBLICATION_REPORT.md](GITHUB_PUBLICATION_REPORT.md) |
 
 No SQL schema migration was made during Phase 5. Phase 2/3 databases and their historical UAT records were preserved; automated SQL regression used the separate `YYS_Test` clone. No production deployment was performed.
 

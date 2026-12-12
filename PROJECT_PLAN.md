@@ -20,8 +20,8 @@
 | ASP.NET Core backend and authorization | Complete for reviewed application scope; local Release build and tests pass |
 | React/TypeScript frontend | Complete for reviewed application scope; UAT fixes, responsive design, themes, localization, search, and pagination implemented |
 | SQL/backend/frontend/browser verification | Complete for recorded local scope; remaining exhaustive negative-procedure and full accessibility matrices are explicitly documented |
-| Academic documentation and local submission bundle | Current Phase 5 report, traceability, UAT docs, screenshots, and source synchronization in progress/recorded in final checklist |
-| Git/GitHub and hosted CI | Local repository and remote publication state are recorded in `GITHUB_PUBLICATION_REPORT.md`; hosted status is only claimed from GitHub evidence |
+| Academic documentation and local submission bundle | Current Phase 5 report, traceability, UAT documents, and screenshots synchronized; bundle count is recorded in the final checklist |
+| Git/GitHub and hosted CI | Public repository created and pushed to main; hosted Actions run 48994108092 passed for commit 01cf5cfa4faaee4d17684765bf64eff5580a5d65 |
 
 ## Latest verification evidence
 

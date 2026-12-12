@@ -17,5 +17,5 @@ Current status combines the original academic requirements and Phase 5 findings.
 | Dedicated demo data | `YYS_Demo`, local-only database | SQL confirmed 60 students, 60 placements, 50 active residents, 50 payments, 8 leave requests, 1 admin; Phase 2/3 DBs ONLINE and preserved | PASS |
 | Local regression | .NET, SQL, frontend | 4 unit + 8 SQL integration; 15 Vitest; lint and production build; 27-flow E2E; 2 login/keyboard tests | PASS |
 | Academic university specification | `2026_2027_VTYS_Proje.pdf`, report and traceability | Three-page specification reviewed; criteria mapped with actual evidence and limitations | PASS |
-| Repository publication and hosted CI | `.github/workflows/ci.yml`, Git and GitHub | Current account, repo, branch/commit, and actual hosted Actions result or blocker are in [`GITHUB_PUBLICATION_REPORT.md`](GITHUB_PUBLICATION_REPORT.md) | Recorded in Phase 5 addendum |
+| Repository publication and hosted CI | .github/workflows/ci.yml, Git and GitHub | Public repository main branch; hosted Actions run 48994108092 passed for commit 01cf5cfa4faaee4d17684765bf64eff5580a5d65 | PASS — details and initial CI fixes in [GITHUB_PUBLICATION_REPORT.md](GITHUB_PUBLICATION_REPORT.md) |
 | External production deployment | — | Not in scope and not performed | NOT PERFORMED |

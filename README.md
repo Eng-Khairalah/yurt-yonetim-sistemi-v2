@@ -2,6 +2,8 @@
 
 A full-stack Turkish dormitory management system created for a university database and software engineering project. It combines a React and TypeScript application, a layered ASP.NET Core API, and a SQL Server data model with transactional procedures, audit triggers, and academic query examples.
 
+[![YYS CI](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v2/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v2/actions/workflows/ci.yml)
+
 ## Screenshots
 
 The screenshots below are real captures from the fictional, database-backed `YYS_Demo` environment.
@@ -103,7 +105,7 @@ npm run build
 npm run e2e
 ```
 
-Latest completed local results: .NET Release build succeeded; 4 unit and 8 SQL integration tests passed; frontend lint passed; 15 Vitest tests passed across 6 files; TypeScript and Vite production build passed; the SQL-backed browser workflow passed with 27 business interactions. Separate login/keyboard checks passed 2/2. Targeted Demo smoke verification confirmed database-backed dashboard counts, page and student command search, breadcrumbs, navigation collapse, theme switching, no page overflow at widths 360, 390, 768, 1024, 1440, and 1920 pixels, and no failed local requests. One transient uncaught page error in an earlier run did not reproduce in a focused replay; see the UAT findings. These are local results; a hosted GitHub Actions status is reported separately and must not be inferred from them.
+Latest completed local results: .NET Release build succeeded; 4 unit and 8 SQL integration tests passed; frontend lint passed; 15 Vitest tests passed across 6 files; TypeScript and Vite production build passed; the SQL-backed browser workflow passed with 27 business interactions. Separate login/keyboard checks passed 2/2. Targeted Demo smoke verification confirmed database-backed dashboard counts, page and student command search, breadcrumbs, navigation collapse, theme switching, no page overflow at widths 360, 390, 768, 1024, 1440, and 1920 pixels, and no failed local requests. One transient uncaught page error in an earlier run did not reproduce in a focused replay; see the UAT findings. The hosted GitHub Actions workflow passed on source commit 01cf5cfa4faaee4d17684765bf64eff5580a5d65; see the [publication report](GITHUB_PUBLICATION_REPORT.md) for its run URL and earlier CI fixes.
 
 The procedure smoke script calls all 35 installed procedures and asserts selected invalid inputs; it is not a complete distinct negative case for every procedure. The 16 audit triggers received multi-row I/U/D checks, and payment-ledger and historical-bed guards were verified. Transaction and concurrency scenarios passed. See the [acceptance report](FINAL_ACCEPTANCE_REPORT.md), [procedure matrix](docs/acceptance/procedure-verification-matrix.md), [trigger matrix](docs/acceptance/trigger-verification-matrix.md), and [academic traceability](docs/acceptance/academic-traceability.md) for evidence and limits.
 
