@@ -2,7 +2,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 
-const evidence = path.resolve(process.cwd(), '..', 'docs', 'screenshots', 'phase3')
+const evidenceSubdir = process.env.YYS_E2E_EVIDENCE_SUBDIR ?? 'phase3'
+const evidence = path.resolve(process.cwd(), '..', 'docs', 'screenshots', evidenceSubdir)
 mkdirSync(evidence, { recursive: true })
 
 async function selectOptionText(select: Locator, text: string) {
@@ -29,6 +30,12 @@ async function selectSearchOption(page: Page, input: Locator, text: string) {
   await option.click()
 }
 
+async function navigateTo(page: Page, label: string) {
+  const link = page.locator('.sidebar').getByRole('link', { name: label, exact: true })
+  await expect(link).toBeVisible()
+  await link.click()
+}
+
 async function login(page: Page, userName: string, password: string, dashboardHeading = 'Genel bakış') {
   await page.goto('/login')
   await page.getByLabel('Kullanıcı adı').fill(userName)
@@ -53,7 +60,7 @@ async function confirmAction(page: Page) {
 }
 
 async function createStudent(page: Page, number: string, first: string, last: string, email: string) {
-  await page.getByRole('link', { name: 'Öğrenciler', exact: true }).click()
+  await navigateTo(page, 'Öğrenciler')
   await expect(page.getByRole('heading', { name: 'Öğrenciler' })).toBeVisible()
   await page.getByRole('button', { name: 'Yeni öğrenci' }).click()
   await page.getByLabel('Öğrenci numarası').fill(number)
@@ -82,7 +89,7 @@ async function createStudent(page: Page, number: string, first: string, last: st
 }
 
 async function openStudent(page: Page, number: string) {
-  await page.getByRole('link', { name: 'Öğrenciler', exact: true }).click()
+  await navigateTo(page, 'Öğrenciler')
   await page.getByLabel('Öğrenci ara').fill(number)
   const link = page.getByRole('link').filter({ hasText: number }).first()
   await expect(link).toBeVisible()
@@ -114,15 +121,13 @@ async function localDateTime(page: Page, offsetHours: number) {
   }, offsetHours)
 }
 
-test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
+test('Phase 6 SQL-backed browser acceptance journey', async ({ page }) => {
   test.setTimeout(300_000)
   const admin = process.env.YYS_UAT_ADMIN_USER
   const adminPassword = process.env.YYS_UAT_ADMIN_PASSWORD
 
 
-  const staffUser = process.env.YYS_UAT_STAFF_USER
-  const staffPassword = process.env.YYS_UAT_STAFF_PASSWORD
-  for (const [label, value] of Object.entries({ admin, adminPassword, staffUser, staffPassword })) {
+  for (const [label, value] of Object.entries({ admin, adminPassword })) {
     if (!value) throw new Error('Missing test-only environment setting: ' + label)
   }
 
@@ -135,8 +140,8 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   const secondStudentNumber = 'P3' + suffix.slice(-10) + '2'
   const firstName = 'Kabul' + suffix.slice(-5)
   const lastName = 'Öğrenci'
-  const studentEmail = 'p3-' + suffix + '@example.test'
-  const secondStudentEmail = 'p3-second-' + suffix + '@example.test'
+  const studentEmail = 'p3-' + suffix + '@example.com'
+  const secondStudentEmail = 'p3-second-' + suffix + '@example.com'
   const editedLastName = 'Güncel'
   const dormName = 'P3 Yurt ' + suffix.slice(-7)
   const buildingName = 'P3 Bina ' + suffix.slice(-7)
@@ -194,7 +199,7 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   const secondStudentId = await openStudent(page, secondStudentNumber)
 
   // Dormitory, building, floor, rooms, bed maintenance, and room maintenance through the UI.
-  await page.getByRole('link', { name: 'Yurt ve Odalar', exact: true }).click()
+  await navigateTo(page, 'Yurt ve Odalar')
   await expect(page.getByRole('heading', { name: 'Yurt ve yatak planı' })).toBeVisible()
   await page.getByRole('button', { name: 'Altyapıyı yönet' }).click()
   await expect(page.getByRole('heading', { name: 'Yurt altyapısı' })).toBeVisible()
@@ -267,11 +272,11 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   await expect(page.locator('.toast')).toHaveCount(0)
   await page.screenshot({ path: path.join(evidence, 'housing-after-transfer.png'), fullPage: true })
 
-  await page.getByRole('link', { name: 'Genel Bakış', exact: true }).click()
+  await navigateTo(page, 'Genel Bakış')
   await expect(page.getByText(`${initialResidents + 2} aktif yurt sakini`)).toBeVisible()
 
   // Fee creation, partial/full payments, reversal, and final settlement.
-  await page.getByRole('link', { name: 'Ücret ve Ödemeler', exact: true }).click()
+  await navigateTo(page, 'Ücret ve Ödemeler')
   await page.getByRole('button', { name: 'Yeni ücret' }).click()
   await selectSearchOption(page, page.getByLabel('Öğrenci', { exact: true }), studentNumber)
   await page.getByLabel('Ücret türü').selectOption({ index: 1 })
@@ -313,13 +318,13 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   await page.screenshot({ path: path.join(evidence, 'finance-after-settlement-and-reversal.png'), fullPage: true })
 
   // Employee creation and status lifecycle.
-  await page.getByRole('link', { name: 'Personel', exact: true }).click()
+  await navigateTo(page, 'Personel')
   await page.getByRole('button', { name: 'Personel ekle' }).click()
   await page.getByLabel('Personel numarası').fill('P3E' + suffix.slice(-9))
   await page.getByLabel('Pozisyon').selectOption({ index: 1 })
   await page.getByLabel('Ad', { exact: true }).fill('Kabul')
   await page.getByLabel('Soyad', { exact: true }).fill('Personel')
-  await page.getByLabel('E-posta').fill('p3-employee-' + suffix + '@example.test')
+  await page.getByLabel('E-posta').fill('p3-employee-' + suffix + '@example.com')
   await page.getByLabel('Görev tanımı').fill('Phase 3 kabul görevi')
   const employeeForm = page.locator('form').filter({ has: page.getByRole('button', { name: 'Personeli kaydet' }) })
   await selectOptionText(employeeForm.locator('select[name="dormitoryId"]'), dormName)
@@ -334,10 +339,10 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   await expect(page.getByText('Personel durumu güncellendi.').last()).toBeVisible()
 
   // A staff account can use its work area but cannot open system administration.
-  await page.getByRole('link', { name: 'Kullanıcı Yönetimi', exact: true }).click()
+  await navigateTo(page, 'Kullanıcı Yönetimi')
   await page.getByRole('button', { name: 'Kullanıcı ekle' }).click()
   await page.getByLabel('Kullanıcı adı').fill(createdStaffUser)
-  await page.getByLabel('E-posta').fill(createdStaffUser + '@example.test')
+  await page.getByLabel('E-posta').fill(createdStaffUser + '@example.com')
   await page.getByLabel('İlk parola (en az 12 karakter)').fill(createdStaffPassword)
   await page.getByLabel('Başlangıç rolü').selectOption('DormitoryStaff')
   await page.getByRole('button', { name: 'Kullanıcı oluştur' }).click()
@@ -358,9 +363,9 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   await expect(page.getByText('Bu öğrenci kaydına erişim izniniz yok.')).toBeVisible()
   await page.goto('/admin')
   await expect(page.getByRole('heading', { name: 'Erişim izniniz yok' })).toBeVisible()
-  await page.getByRole('link', { name: 'Ücret ve Ödemeler', exact: true }).click()
+  await navigateTo(page, 'Ücret ve Ödemeler')
   await expect(page.getByText(feeDescription).first()).toBeVisible()
-  await page.getByRole('link', { name: 'İzin İşlemleri', exact: true }).click()
+  await navigateTo(page, 'İzin İşlemleri')
   await page.getByRole('button', { name: 'İzin başvurusu' }).click()
   await page.getByLabel('Başlangıç').fill(leaveStart)
   await page.getByLabel('Bitiş').fill(leaveEnd)
@@ -378,7 +383,7 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   // Admin review, entry/exit, reports, CSV, print, audit, and departure checks.
   await logout(page)
   await login(page, admin!, adminPassword!)
-  await page.getByRole('link', { name: 'İzin İşlemleri', exact: true }).click()
+  await navigateTo(page, 'İzin İşlemleri')
   const approvedRow = page.getByRole('row').filter({ hasText: leaveApproved })
   await approvedRow.getByRole('button', { name: 'Onayla' }).click()
   await expect(page.getByText('İzin başvurusu güncellendi.').last()).toBeVisible()
@@ -389,7 +394,7 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   await expect(page.getByRole('row').filter({ hasText: leaveRejected })).toContainText('Reddedildi')
   await page.screenshot({ path: path.join(evidence, 'leave-review-results.png'), fullPage: true })
 
-  await page.getByRole('link', { name: 'Giriş ve Çıkış', exact: true }).click()
+  await navigateTo(page, 'Giriş ve Çıkış')
   await selectSearchOption(page, page.getByLabel('Öğrenci', { exact: true }), studentNumber)
   await page.getByLabel('Not (isteğe bağlı)').fill('Phase 3 kabul girişi')
   await page.getByRole('button', { name: 'Girişi kaydet' }).click()
@@ -400,7 +405,7 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   await page.getByRole('button', { name: 'Çıkışı kaydet' }).click()
   await expect(page.getByText('Öğrenci çıkışı kaydedildi.')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Raporlar', exact: true }).click()
+  await navigateTo(page, 'Raporlar')
   await expect(page.getByRole('heading', { name: 'Raporlar ve analizler' })).toBeVisible()
   await expect(page.getByRole('row').filter({ hasText: buildingName }).last()).toBeVisible()
   await expect(page.locator('.toast')).toHaveCount(0)
@@ -409,7 +414,7 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   await page.getByRole('button', { name: 'CSV indir' }).first().click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toContain('yys-finansal-rapor.csv')
-  const csvPath = path.join(evidence, 'phase3-financial-report.csv')
+  const csvPath = path.join(evidence, 'phase6-financial-report.csv')
   await download.saveAs(csvPath)
   expect((await import('node:fs')).statSync(csvPath).size).toBeGreaterThan(0)
 
@@ -417,10 +422,10 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   await page.getByRole('button', { name: 'Yazdır / PDF' }).click()
   expect(await page.evaluate(() => (window as Window & { __yysPrintCalled?: boolean }).__yysPrintCalled)).toBe(true)
   await page.emulateMedia({ media: 'print' })
-  await page.pdf({ path: path.join(evidence, 'phase3-financial-report-print.pdf'), format: 'A4', printBackground: true })
+  await page.pdf({ path: path.join(evidence, 'phase6-financial-report-print.pdf'), format: 'A4', printBackground: true })
   await page.emulateMedia({ media: null })
 
-  await page.getByRole('link', { name: 'İşlem Geçmişi', exact: true }).click()
+  await navigateTo(page, 'İşlem Geçmişi')
   await expect(page.getByRole('heading', { name: 'İşlem geçmişi' })).toBeVisible()
   await page.getByLabel('Denetim kayıtlarında ara').fill('Students')
   const studentAuditCell = page.locator('td[title="Students"]').first()
@@ -444,7 +449,7 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   await expect(page.getByText('Ayrılış kaydı yok')).not.toBeVisible()
   await page.screenshot({ path: path.join(evidence, 'departure-history-after-uat.png'), fullPage: true })
 
-  await page.getByRole('link', { name: 'Genel Bakış', exact: true }).click()
+  await navigateTo(page, 'Genel Bakış')
   await expect(page.getByText(`${initialResidents + 1} aktif yurt sakini`)).toBeVisible()
   await page.screenshot({ path: path.join(evidence, 'dashboard-after-departure.png'), fullPage: true })
 
@@ -465,7 +470,7 @@ test('Phase 3 SQL-backed browser user acceptance journey', async ({ page }) => {
   }
   await page.setViewportSize({ width: 360, height: 800 })
   await page.getByRole('button', { name: 'Menüyü aç' }).click()
-  await expect(page.getByRole('link', { name: 'Öğrenciler', exact: true })).toBeVisible()
+  await expect(page.locator('.sidebar').getByRole('link', { name: 'Öğrenciler', exact: true })).toBeVisible()
   await expect(page.locator('.sidebar')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)')
   await page.screenshot({ path: path.join(evidence, 'mobile-navigation-after-uat.png'), fullPage: true })
 })
