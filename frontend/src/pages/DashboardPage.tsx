@@ -45,10 +45,10 @@ function AdminOverview({ data }: { data: Dashboard }) {
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={revenueData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                   <defs><linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#655fe0" stopOpacity={0.19} /><stop offset="96%" stopColor="#655fe0" stopOpacity={0.01} /></linearGradient></defs>
-                  <CartesianGrid stroke="#eef0f5" vertical={false} />
-                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#99a3b1', fontSize: 10 }} dy={8} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#a1aab7', fontSize: 9 }} tickFormatter={(value: number) => value === 0 ? '₺0' : `₺${Math.round(value / 1000).toLocaleString('tr-TR')} bin`} />
-                  <Tooltip formatter={(value) => [money(Number(value)), 'Tahsilat']} contentStyle={{ border: '1px solid #ebeef4', borderRadius: 9, fontSize: 11 }} />
+                  <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-secondary)', fontSize: 11 }} dy={8} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--text-secondary)', fontSize: 10 }} tickFormatter={(value: number) => value === 0 ? '₺0' : `₺${Math.round(value / 1000).toLocaleString('tr-TR')} bin`} />
+                  <Tooltip formatter={(value) => [money(Number(value)), 'Tahsilat']} contentStyle={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: 9, fontSize: 13 }} />
                   <Area type="monotone" dataKey="total" stroke="#655fe0" strokeWidth={2.5} fill="url(#revenueFill)" activeDot={{ r: 4 }} />
                 </AreaChart>
               </ResponsiveContainer>
@@ -63,7 +63,7 @@ function AdminOverview({ data }: { data: Dashboard }) {
                   <Pie data={occupancyData} dataKey="value" nameKey="name" innerRadius="68%" outerRadius="88%" paddingAngle={3} stroke="none">
                     {occupancyData.map((entry, index) => <Cell key={entry.name} fill={chartColors[index]} />)}
                   </Pie>
-                  <Tooltip formatter={(value) => [Number(value), 'Yatak']} contentStyle={{ border: '1px solid #ebeef4', borderRadius: 9, fontSize: 10 }} />
+                  <Tooltip formatter={(value) => [Number(value), 'Yatak']} contentStyle={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: 9, fontSize: 13 }} />
                 </PieChart>
               </ResponsiveContainer>
               <div className="donut-center"><strong>{data.occupiedBeds}</strong><span>dolu</span></div>

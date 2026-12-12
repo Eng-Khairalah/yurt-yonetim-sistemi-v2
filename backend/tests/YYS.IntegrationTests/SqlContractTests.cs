@@ -29,7 +29,8 @@ public sealed class SqlContractTests
               (SELECT COUNT(*) FROM sys.tables WHERE schema_id=SCHEMA_ID(N'yys')) AS TableCount,
               (SELECT COUNT(*) FROM sys.views WHERE schema_id=SCHEMA_ID(N'yys')) AS ViewCount,
               (SELECT COUNT(*) FROM sys.procedures WHERE schema_id=SCHEMA_ID(N'yys')) AS ProcedureCount,
-              (SELECT COUNT(*) FROM sys.triggers WHERE parent_class=1 AND OBJECT_SCHEMA_NAME(parent_id)=N'yys') AS TriggerCount;
+              (SELECT COUNT(*) FROM sys.triggers WHERE parent_class=1 AND OBJECT_SCHEMA_NAME(parent_id)=N'yys') AS TriggerCount,
+              (SELECT COUNT(*) FROM sys.columns WHERE object_id=OBJECT_ID(N'yys.Students') AND name=N'DateOfBirth') AS DateOfBirthColumnCount;
             """;
         await using var reader = await command.ExecuteReaderAsync();
         Assert.True(await reader.ReadAsync());
@@ -37,6 +38,7 @@ public sealed class SqlContractTests
         Assert.True(reader.GetInt32(1) >= 4, "Expected reporting views.");
         Assert.True(reader.GetInt32(2) >= 10, "Expected stored procedure workflows.");
         Assert.True(reader.GetInt32(3) >= 5, "Expected integrity and audit triggers.");
+        Assert.Equal(1, reader.GetInt32(4));
     }
 
     [SqlServerFact]

@@ -14,6 +14,7 @@ CREATE OR ALTER PROCEDURE yys.usp_RegisterStudent
     @Phone NVARCHAR(32) = NULL,
     @EmergencyContactName NVARCHAR(160) = NULL,
     @EmergencyContactPhone NVARCHAR(32) = NULL,
+    @DateOfBirth DATE = NULL,
     @StudentId INT OUTPUT
 AS
 BEGIN
@@ -26,10 +27,12 @@ BEGIN
     IF @DepartmentId IS NOT NULL AND NOT EXISTS (
         SELECT 1 FROM yys.Departments WHERE DepartmentId = @DepartmentId AND UniversityId = @UniversityId AND IsActive = 1)
         THROW 51101, 'Bölüm seçilen üniversiteye bağlı değil.', 1;
+    IF @DateOfBirth > CONVERT(DATE, SYSUTCDATETIME())
+        THROW 51105, 'Doğum tarihi bugünden ileri olamaz.', 1;
     INSERT yys.Students (StudentNumber, FirstName, LastName, Email, UniversityId, DepartmentId,
-                         EnrollmentDate, Phone, EmergencyContactName, EmergencyContactPhone)
+                         EnrollmentDate, Phone, EmergencyContactName, EmergencyContactPhone, DateOfBirth)
     VALUES (@StudentNumber, @FirstName, @LastName, @Email, @UniversityId, @DepartmentId,
-            @EnrollmentDate, @Phone, @EmergencyContactName, @EmergencyContactPhone);
+            @EnrollmentDate, @Phone, @EmergencyContactName, @EmergencyContactPhone, @DateOfBirth);
     SET @StudentId = CONVERT(INT, SCOPE_IDENTITY());
 END;
 GO
@@ -394,6 +397,17 @@ AS
 BEGIN
     SET NOCOUNT ON;
     IF @ToDate < @FromDate THROW 51200, 'Bitiş tarihi başlangıç tarihinden önce olamaz.', 1;
+    IF @DormitoryId IS NULL
+    BEGIN
+        SELECT CONVERT(DATE, pay.PaidAtUtc) AS PaymentDate,
+               SUM(CASE WHEN pay.PaymentKind = N'Payment' THEN pay.Amount ELSE -pay.Amount END) AS NetCollected,
+               COUNT_BIG(CASE WHEN pay.PaymentKind = N'Payment' THEN 1 END) AS ReceiptCount
+        FROM yys.Payments pay
+        WHERE pay.PaidAtUtc >= @FromDate AND pay.PaidAtUtc < DATEADD(DAY, 1, @ToDate)
+        GROUP BY CONVERT(DATE, pay.PaidAtUtc)
+        ORDER BY PaymentDate;
+        RETURN;
+    END;
     SELECT CONVERT(DATE, pay.PaidAtUtc) AS PaymentDate,
            SUM(CASE WHEN pay.PaymentKind = N'Payment' THEN pay.Amount ELSE -pay.Amount END) AS NetCollected,
            COUNT_BIG(CASE WHEN pay.PaymentKind = N'Payment' THEN 1 END) AS ReceiptCount

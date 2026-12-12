@@ -109,6 +109,7 @@ CREATE TABLE yys.Students (
     DepartmentId INT NULL,
     UserId INT NULL,
     EnrollmentDate DATE NOT NULL,
+    DateOfBirth DATE NULL,
     Status NVARCHAR(20) NOT NULL CONSTRAINT DF_Students_Status DEFAULT N'Active',
     CreatedAtUtc DATETIME2(0) NOT NULL CONSTRAINT DF_Students_Created DEFAULT SYSUTCDATETIME(),
     UpdatedAtUtc DATETIME2(0) NOT NULL CONSTRAINT DF_Students_Updated DEFAULT SYSUTCDATETIME(),
@@ -196,6 +197,7 @@ CREATE TABLE yys.Payments (
 );
 CREATE UNIQUE INDEX UX_Payments_OneReversal ON yys.Payments(ReversesPaymentId) WHERE ReversesPaymentId IS NOT NULL;
 CREATE INDEX IX_Payments_FeeDate ON yys.Payments(StudentFeeId, PaidAtUtc) INCLUDE (Amount, PaymentKind);
+CREATE INDEX IX_Payments_PaidAtUtc ON yys.Payments(PaidAtUtc) INCLUDE (StudentFeeId, PaymentKind, Amount);
 CREATE TABLE yys.LeaveRequests (
     LeaveRequestId BIGINT IDENTITY PRIMARY KEY,
     StudentId INT NOT NULL,
@@ -226,6 +228,7 @@ CREATE TABLE yys.AccessLogs (
     CONSTRAINT CK_AccessLogs_Event CHECK (EventType IN (N'Entry', N'Exit'))
 );
 CREATE INDEX IX_AccessLogs_StudentTime ON yys.AccessLogs(StudentId, OccurredAtUtc DESC);
+CREATE INDEX IX_AccessLogs_Recent ON yys.AccessLogs(OccurredAtUtc DESC) INCLUDE (StudentId, EventType);
 CREATE TABLE yys.Positions (
     PositionId INT IDENTITY PRIMARY KEY,
     NameTr NVARCHAR(100) NOT NULL UNIQUE,

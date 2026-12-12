@@ -8,7 +8,7 @@ SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
 DECLARE @Token NVARCHAR(8) = RIGHT(CONVERT(NVARCHAR(36), NEWID()), 8);
-DECLARE @Today DATE=CONVERT(DATE,SYSUTCDATETIME()), @Now DATETIME2(0)=SYSUTCDATETIME();
+DECLARE @Today DATE=CONVERT(DATE,SYSUTCDATETIME()), @FutureDate DATE=DATEADD(DAY,1,CONVERT(DATE,SYSUTCDATETIME())), @Now DATETIME2(0)=SYSUTCDATETIME();
 DECLARE @FirstLeaveStart DATETIME2(0)=DATEADD(DAY,4,SYSUTCDATETIME()), @FirstLeaveEnd DATETIME2(0)=DATEADD(DAY,5,SYSUTCDATETIME());
 DECLARE @SecondLeaveStart DATETIME2(0)=DATEADD(DAY,6,SYSUTCDATETIME()), @SecondLeaveEnd DATETIME2(0)=DATEADD(DAY,7,SYSUTCDATETIME());
 DECLARE @ExitAt DATETIME2(0)=DATEADD(SECOND,2,SYSUTCDATETIME()), @DepartureAt DATETIME2(0)=DATEADD(DAY,8,SYSUTCDATETIME());
@@ -146,12 +146,16 @@ EXEC yys.usp_RegisterStudent
     @StudentNumber=@StudentNumber, @FirstName=N'Faz', @LastName=N'Doğrulama',
     @Email=@StudentEmail, @UniversityId=@UniversityId,
     @DepartmentId=@DepartmentId, @EnrollmentDate=@Today,
-    @Phone=NULL, @EmergencyContactName=NULL, @EmergencyContactPhone=NULL, @StudentId=@StudentId OUTPUT;
+    @Phone=NULL, @EmergencyContactName=NULL, @EmergencyContactPhone=NULL,
+    @DateOfBirth='2003-02-28', @StudentId=@StudentId OUTPUT;
+IF NOT EXISTS (SELECT 1 FROM yys.Students WHERE StudentId=@StudentId AND DateOfBirth=CONVERT(DATE,'20030228'))
+    THROW 51925, 'Student registration did not retain its date of birth.', 1;
 SELECT @RowVersion=RowVersion FROM yys.Students WHERE StudentId=@StudentId;
 EXEC yys.usp_UpdateStudent @StudentId=@StudentId, @FirstName=N'Faz', @LastName=N'Doğrulama Güncel',
     @Email=@StudentEmail, @UniversityId=@UniversityId,
     @DepartmentId=@DepartmentId, @EnrollmentDate=@Today,
-    @Phone=NULL, @EmergencyContactName=NULL, @EmergencyContactPhone=NULL, @RowVersion=@RowVersion;
+    @Phone=NULL, @EmergencyContactName=NULL, @EmergencyContactPhone=NULL,
+    @DateOfBirth='2003-02-28', @RowVersion=@RowVersion;
 EXEC yys.usp_SetStudentStatus @StudentId=@StudentId, @Status=N'Suspended';
 EXEC yys.usp_SetStudentStatus @StudentId=@StudentId, @Status=N'Active';
 EXEC yys.usp_CreateStudentLogin @StudentId=@StudentId, @UserName=@StudentUserName, @PasswordHash=N'test-only-hash';

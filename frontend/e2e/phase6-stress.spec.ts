@@ -47,7 +47,7 @@ test('stress dataset dashboard and high-volume pages stay usable', async ({ page
   await expect(page.getByRole('heading', { name: 'Raporlar ve analizler' })).toBeVisible()
   await page.goto('/dashboard')
   await expect(page.getByRole('heading', { name: 'Genel bakış' })).toBeVisible()
-  for (const width of [360, 768, 1440]) {
+  for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   }
