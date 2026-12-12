@@ -77,7 +77,7 @@ public sealed class SqlYysDataStore(IConnectionFactory connections) : IYysDataSt
                    resident.DormitoryName, resident.BuildingName, resident.FloorNumber,
                    resident.RoomNumber, resident.BedLabel, s.UniversityId, s.DepartmentId,
                    s.EnrollmentDate, CONVERT(BIT,CASE WHEN s.UserId IS NULL THEN 0 ELSE 1 END) AS HasUserAccount,
-                   s.EmergencyContactName, s.EmergencyContactPhone, s.RowVersion
+                   s.EmergencyContactName, s.EmergencyContactPhone, s.RowVersion, s.DateOfBirth
             FROM yys.Students s
             JOIN yys.Universities u ON u.UniversityId = s.UniversityId
             LEFT JOIN yys.Departments d ON d.DepartmentId = s.DepartmentId
@@ -104,7 +104,7 @@ public sealed class SqlYysDataStore(IConnectionFactory connections) : IYysDataSt
                    resident.DormitoryName, resident.BuildingName, resident.FloorNumber,
                    resident.RoomNumber, resident.BedLabel, s.UniversityId, s.DepartmentId,
                    s.EnrollmentDate, CONVERT(BIT,CASE WHEN s.UserId IS NULL THEN 0 ELSE 1 END) AS HasUserAccount,
-                   s.EmergencyContactName, s.EmergencyContactPhone, s.RowVersion
+                   s.EmergencyContactName, s.EmergencyContactPhone, s.RowVersion, s.DateOfBirth
             FROM yys.Students s
             JOIN yys.Universities u ON u.UniversityId = s.UniversityId
             LEFT JOIN yys.Departments d ON d.DepartmentId = s.DepartmentId
@@ -231,6 +231,7 @@ public sealed class SqlYysDataStore(IConnectionFactory connections) : IYysDataSt
         parameters.Add("Phone", request.Phone);
         parameters.Add("EmergencyContactName", request.EmergencyContactName);
         parameters.Add("EmergencyContactPhone", request.EmergencyContactPhone);
+        parameters.Add("DateOfBirth", request.DateOfBirth);
         parameters.Add("StudentId", dbType: DbType.Int32, direction: ParameterDirection.Output);
         return await InActorContextAsync(db, actorUserId, async () =>
         {
@@ -251,6 +252,7 @@ public sealed class SqlYysDataStore(IConnectionFactory connections) : IYysDataSt
             StudentId = studentId, request.FirstName, request.LastName, request.Email,
             request.UniversityId, request.DepartmentId, request.EnrollmentDate,
             request.Phone, request.EmergencyContactName, request.EmergencyContactPhone,
+            request.DateOfBirth,
             RowVersion = rowVersion
         };
         await InActorContextAsync(db, actorUserId, async () =>
@@ -297,16 +299,24 @@ public sealed class SqlYysDataStore(IConnectionFactory connections) : IYysDataSt
                         WHERE PaidAtUtc >= DATEFROMPARTS(YEAR(SYSUTCDATETIME()), MONTH(SYSUTCDATETIME()), 1)),0) AS MonthlyCollected,
               COALESCE((SELECT SUM(Balance) FROM yys.vw_StudentBalances WHERE Balance > 0),0) AS OutstandingFees,
               (SELECT COUNT(*) FROM yys.LeaveRequests WHERE Status=N'Pending') AS PendingLeaveRequests;
+            DECLARE @CurrentMonth DATE = DATEFROMPARTS(YEAR(SYSUTCDATETIME()), MONTH(SYSUTCDATETIME()), 1);
+            DECLARE @FirstRevenueMonth DATE = DATEADD(MONTH, -5, @CurrentMonth);
             ;WITH MonthRange AS (
-              SELECT DATEFROMPARTS(YEAR(DATEADD(MONTH, -5, SYSUTCDATETIME())), MONTH(DATEADD(MONTH, -5, SYSUTCDATETIME())), 1) AS RevenueMonth
+              SELECT @FirstRevenueMonth AS RevenueMonth
               UNION ALL
               SELECT DATEADD(MONTH, 1, RevenueMonth)
               FROM MonthRange
-              WHERE RevenueMonth < DATEFROMPARTS(YEAR(SYSUTCDATETIME()), MONTH(SYSUTCDATETIME()), 1)
+              WHERE RevenueMonth < @CurrentMonth
+            ), Revenue AS (
+              SELECT DATEFROMPARTS(YEAR(PaidAtUtc), MONTH(PaidAtUtc), 1) AS RevenueMonth,
+                     SUM(CASE WHEN PaymentKind=N'Payment' THEN Amount ELSE -Amount END) AS NetRevenue
+              FROM yys.Payments
+              WHERE PaidAtUtc >= @FirstRevenueMonth AND PaidAtUtc < DATEADD(MONTH, 1, @CurrentMonth)
+              GROUP BY DATEFROMPARTS(YEAR(PaidAtUtc), MONTH(PaidAtUtc), 1)
             )
             SELECT m.RevenueMonth, COALESCE(r.NetRevenue, 0) AS NetRevenue
             FROM MonthRange m
-            LEFT JOIN yys.vw_MonthlyRevenue r ON r.RevenueMonth = m.RevenueMonth
+            LEFT JOIN Revenue r ON r.RevenueMonth = m.RevenueMonth
             ORDER BY m.RevenueMonth
             OPTION (MAXRECURSION 6);
             SELECT TOP (8) a.StudentId, CONCAT(s.FirstName, N' ', s.LastName) AS StudentName,

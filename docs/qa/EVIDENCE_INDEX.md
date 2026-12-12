@@ -19,4 +19,17 @@
 - [Financial report CSV](../screenshots/phase6/phase6-financial-report.csv)
 - [Financial report print PDF](../screenshots/phase6/phase6-financial-report-print.pdf) — two pages, rendered and visually inspected.
 
-The previous Phase 3 screenshot directory was not used or overwritten. The standalone screenshots in this index were captured under `docs/screenshots/phase6`.
+The previous Phase 3 screenshot directory was not used or overwritten. Phase 6 screenshots remain under `docs/screenshots/phase6`.
+
+## Phase 7 before and after
+
+| View | Before | After |
+| --- | --- | --- |
+| Dashboard and sidebar, light theme | [Dashboard](../screenshots/phase7/before/dashboard.png) | [Dashboard](../screenshots/phase7/after/dashboard-light.png) |
+| Calendar | [Original calendar](../screenshots/phase7/before/date-picker.png) | [Direct year and month selection](../screenshots/phase7/after/student-date-picker-2003.png), [dark calendar](../screenshots/phase7/after/student-date-picker-dark.png) |
+| Student registration and table | — | [Registration form](../screenshots/phase7/after/student-registration.png), [student table](../screenshots/phase7/after/students-table.png) |
+| Users and leave policy settings | [Users and settings](../screenshots/phase7/before/users-settings.png) | [Users, policies, and settings](../screenshots/phase7/after/users-and-settings.png) |
+| Dark theme | — | [Dark dashboard](../screenshots/phase7/after/dashboard-dark.png) |
+| Mobile navigation | [Sidebar](../screenshots/phase7/before/mobile-sidebar.png) | [Mobile drawer](../screenshots/phase7/after/mobile-navigation.png) |
+
+All Phase 7 after screenshots were captured from the realistic `YYS_Demo_Realistic` dataset. No password or token is shown.

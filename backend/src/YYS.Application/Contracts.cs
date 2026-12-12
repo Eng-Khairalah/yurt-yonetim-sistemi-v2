@@ -7,7 +7,7 @@ public sealed record StudentListItem(int StudentId, string StudentNumber, string
     string Email, string? Phone, string UniversityName, string? DepartmentName, string Status,
     string? DormitoryName, string? BuildingName, short? FloorNumber, string? RoomNumber, string? BedLabel,
     int UniversityId, int? DepartmentId, DateOnly EnrollmentDate, bool HasUserAccount,
-    string? EmergencyContactName, string? EmergencyContactPhone, byte[] RowVersion);
+    string? EmergencyContactName, string? EmergencyContactPhone, byte[] RowVersion, DateOnly? DateOfBirth = null);
 public sealed record LookupItem(int Id, string Name);
 public sealed record StudentLookupItem(int StudentId, string StudentNumber, string FirstName, string LastName,
     string? DormitoryName, string? RoomNumber);
@@ -26,10 +26,10 @@ public sealed record StudentHistory(IReadOnlyList<PlacementHistoryRow> Placement
     IReadOnlyList<DepartureHistoryRow> Departures);
 public sealed record CreateStudentRequest(string StudentNumber, string FirstName, string LastName, string Email,
     int UniversityId, int? DepartmentId, DateOnly EnrollmentDate, string? Phone,
-    string? EmergencyContactName, string? EmergencyContactPhone);
+    string? EmergencyContactName, string? EmergencyContactPhone, DateOnly? DateOfBirth = null);
 public sealed record UpdateStudentRequest(string FirstName, string LastName, string Email, int UniversityId,
     int? DepartmentId, DateOnly EnrollmentDate, string? Phone, string? EmergencyContactName,
-    string? EmergencyContactPhone, string RowVersion);
+    string? EmergencyContactPhone, string RowVersion, DateOnly? DateOfBirth = null);
 public sealed record AvailableBed(int BedId, string BedLabel, int RoomId, string RoomNumber, short FloorNumber,
     int BuildingId, string BuildingName, int DormitoryId, string DormitoryName, string RoomType);
 public sealed record RoomOccupancy(int RoomId, int DormitoryId, string DormitoryName, int BuildingId,

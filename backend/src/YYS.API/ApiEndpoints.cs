@@ -103,6 +103,7 @@ public static class ApiEndpoints
         api.MapPut("/students/{studentId:int}", async (HttpContext context, int studentId, UpdateStudentRequest request, IYysDataStore store, CancellationToken ct) =>
         {
             if (!ValidStudentFields(request.FirstName, request.LastName, request.Email, out var message)) return Problem(400, message);
+            if (request.DateOfBirth is { } dateOfBirth && dateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow)) return Problem(400, "Doğum tarihi bugünden ileri olamaz.");
             await store.UpdateStudentAsync(studentId, request, UserId(context.User), ct);
             return Results.NoContent();
         }).RequireAuthorization("studentOperations");
@@ -412,6 +413,11 @@ public static class ApiEndpoints
 
     private static bool ValidStudent(CreateStudentRequest request, out string message)
     {
+        if (request.DateOfBirth is { } dateOfBirth && dateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
+        {
+            message = "Doğum tarihi bugünden ileri olamaz.";
+            return false;
+        }
         if (!ValidStudentFields(request.FirstName, request.LastName, request.Email, out message)) return false;
         if (string.IsNullOrWhiteSpace(request.StudentNumber) || request.UniversityId <= 0)
         {

@@ -202,7 +202,8 @@ CREATE OR ALTER PROCEDURE yys.usp_UpdateStudent
     @Phone NVARCHAR(32)=NULL,
     @EmergencyContactName NVARCHAR(160)=NULL,
     @EmergencyContactPhone NVARCHAR(32)=NULL,
-    @RowVersion VARBINARY(8)
+    @RowVersion VARBINARY(8),
+    @DateOfBirth DATE=NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -212,12 +213,14 @@ BEGIN
     IF @DepartmentId IS NOT NULL AND NOT EXISTS(
         SELECT 1 FROM yys.Departments WHERE DepartmentId=@DepartmentId AND UniversityId=@UniversityId AND IsActive=1)
         THROW 51231, 'Bölüm seçilen üniversiteye bağlı değil.', 1;
+    IF @DateOfBirth > CONVERT(DATE, SYSUTCDATETIME())
+        THROW 51233, 'Doğum tarihi bugünden ileri olamaz.', 1;
     BEGIN TRY
         BEGIN TRANSACTION;
         UPDATE yys.Students
         SET FirstName=@FirstName,LastName=@LastName,Email=@Email,UniversityId=@UniversityId,
             DepartmentId=@DepartmentId,EnrollmentDate=@EnrollmentDate,Phone=@Phone,
-            EmergencyContactName=@EmergencyContactName,EmergencyContactPhone=@EmergencyContactPhone,
+            EmergencyContactName=@EmergencyContactName,EmergencyContactPhone=@EmergencyContactPhone,DateOfBirth=@DateOfBirth,
             UpdatedAtUtc=SYSUTCDATETIME()
         WHERE StudentId=@StudentId AND RowVersion=@RowVersion;
         IF @@ROWCOUNT<>1 THROW 51232, 'Öğrenci değişmiş veya bulunamıyor; listeyi yenileyip tekrar deneyin.', 1;

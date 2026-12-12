@@ -40,6 +40,7 @@ export interface Student {
   universityId: number
   departmentId: number | null
   enrollmentDate: string
+  dateOfBirth: string | null
   hasUserAccount: boolean
   emergencyContactName: string | null
   emergencyContactPhone: string | null

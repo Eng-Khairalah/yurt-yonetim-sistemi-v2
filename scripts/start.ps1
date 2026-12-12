@@ -6,13 +6,19 @@ param(
     [int]$FrontendPort = 5173,
     [ValidatePattern('^processes(?:\.[A-Za-z0-9_-]+)?\.json$')]
     [string]$ProcessStateFile = 'processes.json',
+    [string]$ApiExecutablePath,
     [switch]$SkipBuild
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $apiProject = Join-Path $root 'backend/src/YYS.API/YYS.API.csproj'
-$apiExe = Join-Path $root 'backend/src/YYS.API/bin/Release/net10.0/YYS.API.exe'
+if ([string]::IsNullOrWhiteSpace($ApiExecutablePath)) {
+    $apiExe = Join-Path $root 'backend/src/YYS.API/bin/Release/net10.0/YYS.API.exe'
+} else {
+    if (-not $SkipBuild) { throw 'ApiExecutablePath can be used only with -SkipBuild.' }
+    $apiExe = if ([System.IO.Path]::IsPathRooted($ApiExecutablePath)) { $ApiExecutablePath } else { Join-Path $root $ApiExecutablePath }
+}
 $viteEntry = Join-Path $root 'frontend/node_modules/vite/bin/vite.js'
 $runDirectory = Join-Path $root '.yys-run'
 $statePath = Join-Path $runDirectory $ProcessStateFile

@@ -1,6 +1,6 @@
-# Phase 6 QA
+# YYS QA — Phases 6 and 7
 
-This directory records the Phase 6 verification run for YYS, completed on 12 December 2026 (Europe/Istanbul). The coursework brief used as the acceptance reference is [2026_2027_VTYS_Proje.pdf](../../2026_2027_VTYS_Proje.pdf).
+This directory records the Phase 6 verification run for YYS, completed on 12 December 2026, and the Phase 7 UI/performance refinement completed on 13 December 2026 (Europe/Istanbul). The coursework brief used as the acceptance reference is [2026_2027_VTYS_Proje.pdf](../../2026_2027_VTYS_Proje.pdf).
 
 ## Isolated databases
 
@@ -40,5 +40,8 @@ The stress benchmark reads its administrator from `.yys-run/phase6-stress-admin-
 - [Performance report](PERFORMANCE_REPORT.md)
 - [Bug register](BUG_REGISTER.md)
 - [Browser evidence index](EVIDENCE_INDEX.md)
+- [Phase 7 UI/UX report](PHASE7_UIUX_REPORT.md)
+- [Phase 7 performance report](PHASE7_PERFORMANCE_REPORT.md)
+- [Phase 7 regression matrix](PHASE7_REGRESSION_MATRIX.md)
 
-Playwright artifacts are stored in `docs/screenshots/phase6`. Test accounts and passwords remain in ignored `.yys-run` files and are not part of the repository.
+Playwright evidence is stored in `docs/screenshots/phase6` and `docs/screenshots/phase7`. Test accounts and passwords remain in ignored `.yys-run` files and are not part of the repository.

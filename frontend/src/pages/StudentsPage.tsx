@@ -12,7 +12,7 @@ import { useToast } from '../useToast'
 import { date, dateTime, money } from '../format'
 import type { Session, Student, StudentHistory } from '../types'
 import { LocalizedDateField } from '../localized-date-picker'
-import { todayLocalDate, todayLocalDateTime } from '../date-utils'
+import { todayLocalDate, todayLocalDateTime, todayUtcDate } from '../date-utils'
 
 const createSchema = z.object({
   studentNumber: z.string().trim().min(1, 'Öğrenci numarası zorunludur.'),
@@ -23,6 +23,7 @@ const createSchema = z.object({
   universityId: z.string().min(1, 'Üniversite seçin.'),
   departmentId: z.string(),
   enrollmentDate: z.string().min(1, 'Kayıt tarihi zorunludur.'),
+  dateOfBirth: z.string(),
   emergencyContactName: z.string(),
   emergencyContactPhone: z.string(),
 })
@@ -60,6 +61,7 @@ export function StudentsPage() {
       phone: values.phone || null,
       emergencyContactName: values.emergencyContactName || null,
       emergencyContactPhone: values.emergencyContactPhone || null,
+      dateOfBirth: values.dateOfBirth || null,
     }),
     onSuccess: () => {
       show('Öğrenci kaydı oluşturuldu.')
@@ -101,7 +103,7 @@ export function StudentsPage() {
 
 function StudentCreateForm({ onSubmit, onCancel, busy }: { onSubmit: (values: CreateValues) => void; onCancel: () => void; busy: boolean }) {
   const universities = useQuery({ queryKey: ['universities'], queryFn: api.universities })
-  const form = useForm<CreateValues>({ resolver: zodResolver(createSchema), defaultValues: { studentNumber: '', firstName: '', lastName: '', email: '', phone: '', universityId: '', departmentId: '', enrollmentDate: todayLocalDate(), emergencyContactName: '', emergencyContactPhone: '' } })
+  const form = useForm<CreateValues>({ resolver: zodResolver(createSchema), defaultValues: { studentNumber: '', firstName: '', lastName: '', email: '', phone: '', universityId: '', departmentId: '', enrollmentDate: todayLocalDate(), dateOfBirth: '', emergencyContactName: '', emergencyContactPhone: '' } })
   const universityId = useWatch({ control: form.control, name: 'universityId' })
   const departmentId = useWatch({ control: form.control, name: 'departmentId' })
   const universityField = form.register('universityId', { onChange: (event) => {
@@ -121,6 +123,7 @@ function StudentCreateForm({ onSubmit, onCancel, busy }: { onSubmit: (values: Cr
           <Field label="Telefon"><input type="tel" {...form.register('phone')} autoComplete="tel" /></Field>
           <Field label="Bölüm"><select {...form.register('departmentId')} value={departmentId} disabled={!universityId || departments.isPending}><option value="">Bölüm seçin (isteğe bağlı)</option>{departments.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
           <Controller control={form.control} name="enrollmentDate" render={({ field }) => <LocalizedDateField label="Üniversite kayıt tarihi" value={field.value} onChange={field.onChange} required error={form.formState.errors.enrollmentDate?.message} />} />
+          <Controller control={form.control} name="dateOfBirth" render={({ field }) => <LocalizedDateField label="Doğum tarihi (isteğe bağlı)" value={field.value} onChange={field.onChange} minDate="1900-01-01" maxDate={todayUtcDate()} clearable showTodayButton={false} />} />
           <Field label="Acil durumda aranacak kişi"><input {...form.register('emergencyContactName')} /></Field>
           <Field label="Acil kişi telefonu"><input type="tel" {...form.register('emergencyContactPhone')} /></Field>
         </div>
@@ -176,6 +179,7 @@ function ProfileFields({ student, isStaff }: { student: Student; isStaff: boolea
       departmentId: values.departmentId ? Number(values.departmentId) : null,
       enrollmentDate: values.enrollmentDate, emergencyContactName: values.emergencyContactName || null,
       emergencyContactPhone: values.emergencyContactPhone || null, rowVersion: student.rowVersion,
+      dateOfBirth: values.dateOfBirth || null,
     }),
     onSuccess: () => { show('Öğrenci bilgileri güncellendi.'); setEditing(false); void queryClient.invalidateQueries({ queryKey: ['student', student.studentId] }); void queryClient.invalidateQueries({ queryKey: ['students'] }) },
     onError: (error) => show(error.message, 'error'),
@@ -207,6 +211,7 @@ function ProfileFields({ student, isStaff }: { student: Student; isStaff: boolea
             <Detail label="Öğrenci numarası" value={student.studentNumber} /><Detail label="Durum" value={<StatusBadge value={student.status} />} />
             <Detail label="E-posta" value={student.email} /><Detail label="Telefon" value={student.phone ?? 'Belirtilmemiş'} />
             <Detail label="Üniversite" value={student.universityName} /><Detail label="Bölüm" value={student.departmentName ?? 'Belirtilmemiş'} />
+            <Detail label="Doğum tarihi" value={student.dateOfBirth ? date(student.dateOfBirth) : 'Belirtilmemiş'} />
             <Detail label="Yurt ve oda" value={student.roomNumber ? `${student.dormitoryName} · ${student.buildingName} · ${student.roomNumber} · ${student.bedLabel}` : 'Aktif yatak ataması yok'} />
           </div>
         )}
@@ -228,7 +233,7 @@ function ProfileFields({ student, isStaff }: { student: Student; isStaff: boolea
 
 function StudentEditForm({ student, onSubmit, onCancel, busy }: { student: Student; onSubmit: (values: UpdateValues) => void; onCancel: () => void; busy: boolean }) {
   const universities = useQuery({ queryKey: ['universities'], queryFn: api.universities })
-  const form = useForm<UpdateValues>({ resolver: zodResolver(updateSchema), defaultValues: { firstName: student.firstName, lastName: student.lastName, email: student.email, phone: student.phone ?? '', universityId: String(student.universityId), departmentId: student.departmentId ? String(student.departmentId) : '', enrollmentDate: student.enrollmentDate, emergencyContactName: student.emergencyContactName ?? '', emergencyContactPhone: student.emergencyContactPhone ?? '', rowVersion: student.rowVersion } })
+  const form = useForm<UpdateValues>({ resolver: zodResolver(updateSchema), defaultValues: { firstName: student.firstName, lastName: student.lastName, email: student.email, phone: student.phone ?? '', universityId: String(student.universityId), departmentId: student.departmentId ? String(student.departmentId) : '', enrollmentDate: student.enrollmentDate, dateOfBirth: student.dateOfBirth ?? '', emergencyContactName: student.emergencyContactName ?? '', emergencyContactPhone: student.emergencyContactPhone ?? '', rowVersion: student.rowVersion } })
   const universityId = useWatch({ control: form.control, name: 'universityId' })
   const departmentId = useWatch({ control: form.control, name: 'departmentId' })
   const universityField = form.register('universityId', { onChange: (event) => {
@@ -244,6 +249,7 @@ function StudentEditForm({ student, onSubmit, onCancel, busy }: { student: Stude
       <Field label="Üniversite"><select {...universityField} value={universityId}><option value="">Seçin</option>{universities.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
       <Field label="Bölüm"><select {...form.register('departmentId')} value={departmentId} disabled={!universityId}><option value="">Seçin</option>{departments.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
       <Controller control={form.control} name="enrollmentDate" render={({ field }) => <LocalizedDateField label="Kayıt tarihi" value={field.value} onChange={field.onChange} required />} />
+      <Controller control={form.control} name="dateOfBirth" render={({ field }) => <LocalizedDateField label="Doğum tarihi (isteğe bağlı)" value={field.value} onChange={field.onChange} minDate="1900-01-01" maxDate={todayUtcDate()} clearable showTodayButton={false} />} />
       <Field label="Acil kişi"><input {...form.register('emergencyContactName')} /></Field>
       <Field label="Acil kişi telefonu"><input {...form.register('emergencyContactPhone')} /></Field>
     </div>
