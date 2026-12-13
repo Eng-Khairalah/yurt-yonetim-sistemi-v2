@@ -35,11 +35,51 @@ describe('Turkish date controls', () => {
     const onChange = vi.fn()
     render(<LocalizedDateField label="Doğum tarihi" value="2026-12-11" onChange={onChange} minDate="1900-01-01" maxDate="2026-12-12" />)
     fireEvent.click(screen.getByRole('button', { name: 'Takvimi aç' }))
-    fireEvent.change(screen.getByRole('spinbutton', { name: 'Yıl' }), { target: { value: '2003' } })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Yıl' }), { target: { value: '2003' } })
     fireEvent.change(screen.getByRole('combobox', { name: 'Ay' }), { target: { value: '3' } })
     expect(screen.getByRole('dialog', { name: 'Doğum tarihi takvimi' })).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: '15 Nisan 2003 Salı' }))
     expect(onChange).toHaveBeenLastCalledWith('2003-04-15')
+  })
+
+  it.each([
+    ['٢٩.٠٢.٢٠٠٤ ٢٣:٥٩', '٢٠٠٣'],
+    ['۲۹.۰۲.۲۰۰۴ ۲۳:۵۹', '۲۰۰۳'],
+  ])('normalizes date, time, and year input from %s', (draft, localizedYear) => {
+    const onChange = vi.fn()
+    render(<LocalizedDateField label="Ayrılış zamanı" value="2026-04-15T23:59" onChange={onChange} mode="dateTime" />)
+    const input = screen.getByLabelText('Ayrılış zamanı')
+    fireEvent.change(input, { target: { value: draft } })
+    expect(input).toHaveValue('29.02.2004 23:59')
+    expect(onChange).toHaveBeenLastCalledWith('2004-02-29T23:59')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Takvimi aç' }))
+    const yearInput = () => screen.getByRole('textbox', { name: 'Yıl' })
+    expect(yearInput()).toHaveAttribute('dir', 'ltr')
+    expect(yearInput()).toHaveAttribute('inputmode', 'numeric')
+    fireEvent.change(yearInput(), { target: { value: localizedYear.slice(0, 2) } })
+    expect(yearInput()).toHaveValue('20')
+    fireEvent.change(yearInput(), { target: { value: localizedYear } })
+    expect(yearInput()).toHaveValue('2003')
+    fireEvent.keyDown(screen.getByRole('button', { name: '15 Nisan 2003 Salı' }), { key: 'ArrowRight' })
+    const nextDay = screen.getByRole('button', { name: '16 Nisan 2003 Çarşamba' })
+    expect(nextDay).toHaveAttribute('tabindex', '0')
+    fireEvent.keyDown(nextDay, { key: 'Enter' })
+    expect(onChange).toHaveBeenLastCalledWith('2003-04-16T23:59')
+  })
+
+  it('rejects malformed and out-of-range year edits without changing the selected date', () => {
+    const onChange = vi.fn()
+    render(<LocalizedDateField label="Doğum tarihi" value="2004-02-29" onChange={onChange} minDate="1900-01-01" maxDate="2026-12-12" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Takvimi aç' }))
+    for (const value of ['2e03', '٢٠٠', '۱۸۹۹', '٢٠٢٧']) {
+      const year = screen.getByRole('textbox', { name: 'Yıl' })
+      fireEvent.change(year, { target: { value } })
+      fireEvent.blur(year)
+      expect(screen.getByRole('textbox', { name: 'Yıl' })).toHaveValue('2004')
+      expect(screen.getByRole('button', { name: '29 Şubat 2004 Pazar' })).toHaveAttribute('aria-pressed', 'true')
+    }
+    expect(onChange).not.toHaveBeenCalled()
   })
 
   it('preserves an existing value when the calendar is opened and dismissed', () => {

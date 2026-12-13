@@ -27,7 +27,7 @@ function AdminOverview({ data }: { data: Dashboard }) {
     { name: 'Boş yatak', value: data.availableBeds },
   ]
   const revenueData = data.monthlyRevenue.map((item) => ({
-    month: new Intl.DateTimeFormat('tr-TR', { month: 'short' }).format(new Date(item.revenueMonth)),
+    month: new Intl.DateTimeFormat('tr-TR-u-nu-latn', { month: 'short' }).format(new Date(item.revenueMonth)),
     total: item.netRevenue,
   }))
   return (

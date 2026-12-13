@@ -38,6 +38,7 @@ export function LocalizedDateField({
   const [calendarOpen, setCalendarOpen] = useState(false)
   const [validationError, setValidationError] = useState('')
   const [visibleMonth, setVisibleMonth] = useState(() => monthFor(value, minDate, maxDate))
+  const [yearDraft, setYearDraft] = useState<string | null>(null)
   const [focusedDate, setFocusedDate] = useState(() => isoDate(value) ?? todayLocalDate())
   const [popupStyle, setPopupStyle] = useState<CSSProperties>({ visibility: 'hidden' })
   const finalError = error ?? validationError
@@ -104,10 +105,12 @@ export function LocalizedDateField({
     const startingDate = selectedDate ?? bounded(today, min, max)
     setFocusedDate(startingDate)
     setVisibleMonth(monthFor(startingDate, minDate, maxDate))
+    setYearDraft(null)
     setCalendarOpen(true)
   }
 
-  function commitDraft(nextDraft: string) {
+  function commitDraft(input: string) {
+    const nextDraft = latinDigits(input)
     setDraft(nextDraft)
     setEditing(true)
     if (!nextDraft.trim()) {
@@ -156,6 +159,19 @@ export function LocalizedDateField({
     setVisibleMonth(monthFor(withinRange, minDate, maxDate))
   }
 
+  function editYear(input: string) {
+    const digits = latinDigits(input)
+    if (!/^[0-9]{0,4}$/u.test(digits)) return
+    setYearDraft(digits)
+    if (digits.length !== 4) return
+    const nextYear = Number(digits)
+    if (nextYear < yearFloor || nextYear > yearCeiling) return
+
+    const lastDay = new Date(nextYear, month + 1, 0).getDate()
+    const day = Math.min(Number(focusedDate.slice(8, 10)), lastDay)
+    moveFocus(makeIso(nextYear, month + 1, day))
+  }
+
   function handleCalendarKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     let next: string | undefined
     const date = localDate(focusedDate)
@@ -194,6 +210,8 @@ export function LocalizedDateField({
           aria-invalid={Boolean(finalError)}
           aria-describedby={finalError ? errorId : undefined}
           type="text"
+          dir="ltr"
+          lang="tr-TR-u-nu-latn"
           inputMode="numeric"
           autoComplete="off"
           placeholder={mode === 'dateTime' ? 'GG.AA.YYYY SS:DD' : 'GG.AA.YYYY'}
@@ -249,13 +267,20 @@ export function LocalizedDateField({
             </label>
             <label className="localized-calendar-year">
               <span className="sr-only">Yıl</span>
-              <input aria-label="Yıl" key={year} type="number" inputMode="numeric" min={yearFloor} max={yearCeiling} defaultValue={year} onBlur={(event) => { event.currentTarget.value = String(year) }} onChange={(event) => {
-                const nextYear = Number(event.target.value)
-                if (event.target.value.length !== 4 || nextYear < yearFloor || nextYear > yearCeiling) return
-                setVisibleMonth(new Date(nextYear, month, 1))
-                const candidate = makeIso(nextYear, month + 1, Math.min(Number(focusedDate.slice(8, 10)), new Date(nextYear, month + 1, 0).getDate()))
-                setFocusedDate(bounded(candidate, min, max))
-              }} />
+              <input
+                aria-label="Yıl"
+                type="text"
+                inputMode="numeric"
+                dir="ltr"
+                lang="tr-TR-u-nu-latn"
+                autoComplete="off"
+                value={yearDraft ?? String(year)}
+                onChange={(event) => editYear(event.target.value)}
+                onBlur={() => setYearDraft(null)}
+                onKeyDown={(event) => {
+                  if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) event.stopPropagation()
+                }}
+              />
             </label>
             <button aria-label="Sonraki ay" type="button" disabled={nextDisabled} onClick={() => moveMonth(1)}><ChevronRight size={18} aria-hidden="true" /></button>
           </div>
@@ -290,6 +315,12 @@ export function LocalizedDateField({
       {finalError && <span className="field-error" id={errorId}>{finalError}</span>}
     </div>
   )
+}
+
+function latinDigits(input: string) {
+  return input
+    .replace(/[٠-٩]/gu, digit => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/gu, digit => String(digit.charCodeAt(0) - 0x06f0))
 }
 
 function parseDraft(value: string, mode: 'date' | 'dateTime') {
