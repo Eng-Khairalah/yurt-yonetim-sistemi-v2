@@ -15,6 +15,13 @@ import { CommandPalette, type CommandPage } from './command-palette'
 import { useToast } from './useToast'
 import type { RoleCode, Session } from './types'
 
+const topbarDate = new Intl.DateTimeFormat('tr-TR-u-nu-latn', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  weekday: 'long',
+})
+
 const navItems = [
   { to: '/dashboard', label: 'Genel Bakış', group: 'Genel', icon: LayoutDashboard, roles: ['SystemAdministrator', 'DormitoryManager', 'DormitoryStaff', 'AccountingStaff', 'SecurityStaff', 'Student'] },
   { to: '/students', label: 'Öğrenciler', group: 'Öğrenciler', icon: GraduationCap, roles: ['SystemAdministrator', 'DormitoryManager', 'DormitoryStaff'] },
@@ -211,7 +218,7 @@ export function AppShell({ session, onLogout }: { session: Session; onLogout: ()
           </nav>
           <div className="topbar-right">
             <button className="command-trigger" type="button" aria-label="Ara ve git (Ctrl+K)" onClick={() => setCommandOpen(true)}><Search size={15} /><span>Ara</span><kbd>Ctrl K</kbd></button>
-            <span className="topbar-date">{new Intl.DateTimeFormat('tr-TR', { dateStyle: 'full' }).format(new Date())}</span>
+            <span className="topbar-date">{topbarDate.format(new Date())}</span>
             <button className="theme-button" type="button" aria-label={theme === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'} title={theme === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'} onClick={() => setTheme((value) => value === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}</button>
             <div className="user-chip"><span className="avatar">{initials}</span><span><strong>{session.userName}</strong><span>{roleLabel}</span></span></div>
             <button className="logout-button" aria-label="Güvenli çıkış" title="Güvenli çıkış" onClick={onLogout}><LogOut size={16} /></button>
