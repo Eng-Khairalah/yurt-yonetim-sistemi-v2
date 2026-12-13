@@ -2,6 +2,7 @@ import { useDeferredValue, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DoorOpen, LogIn, LogOut, Search } from 'lucide-react'
 import { api } from '../api'
+import { LatinDigitInput } from '../numeric-input'
 import { Button, EmptyState, ErrorState, Field, LoadingState, PageTitle, PaginationBar, Panel, StatusBadge, TableFrame } from '../components'
 import { useToast } from '../useToast'
 import { dateTime } from '../format'
@@ -45,7 +46,7 @@ export function AccessPage({ session }: { session: Session }) {
       </Panel>}
       {logs.isError && <ErrorState message={logs.error.message} />}
       <Panel className="section-gap" title="Hareket geçmişi" description={isStudent ? 'Kişisel giriş ve çıkış geçmişiniz.' : 'Son kayıt en üstte gösterilir.'}>
-        <div className="toolbar"><div className="search-box"><Search size={15} /><input className="input" value={search} placeholder="Öğrenci, numara veya not ara…" aria-label="Giriş ve çıkışlarda ara" onChange={(event) => { setSearch(event.target.value); setPage(1) }} /></div>{logs.data && <span className="muted-count">{logs.data.totalCount} hareket</span>}</div>
+        <div className="toolbar"><div className="search-box"><Search size={15} /><LatinDigitInput className="input" value={search} placeholder="Öğrenci, numara veya not ara…" aria-label="Giriş ve çıkışlarda ara" onChange={(event) => { setSearch(event.target.value); setPage(1) }} /></div>{logs.data && <span className="muted-count">{logs.data.totalCount} hareket</span>}</div>
         {logs.isPending ? <LoadingState /> : !logs.data?.items.length ? <EmptyState title="Hareket kaydı yok" description={search ? 'Aramanıza uygun hareket bulunamadı.' : 'Henüz giriş veya çıkış olayı kaydedilmemiş.'} /> : (
           <>
           <TableFrame minWidth={750}><thead><tr>{!isStudent && <th>Öğrenci</th>}<th>Hareket</th><th>Tarih ve saat</th><th>Not</th></tr></thead><tbody>

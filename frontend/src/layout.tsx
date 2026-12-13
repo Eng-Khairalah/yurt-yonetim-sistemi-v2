@@ -202,7 +202,6 @@ export function AppShell({ session, onLogout }: { session: Session; onLogout: ()
             </section>
           ))}
         </nav>
-        <div className="sidebar-spacer" />
         <Link className="nav-link account-link" to="/account" title={sidebarCollapsed ? 'Hesap ve parola' : undefined} onClick={() => setOpen(false)}><ArrowLeftRight size={17} /><span>Hesap ve parola</span></Link>
         <div className="sidebar-footer"><p><strong>YYS · 1.0</strong><br />Güvenli yurt yönetimi</p></div>
       </aside>

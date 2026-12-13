@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEv
 import { createPortal } from 'react-dom'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { todayLocalDate } from './date-utils'
+import { latinDigits } from './latin-digits'
 
 export type LocalizedDateFieldProps = {
   label: string
@@ -315,12 +316,6 @@ export function LocalizedDateField({
       {finalError && <span className="field-error" id={errorId}>{finalError}</span>}
     </div>
   )
-}
-
-function latinDigits(input: string) {
-  return input
-    .replace(/[٠-٩]/gu, digit => String(digit.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/gu, digit => String(digit.charCodeAt(0) - 0x06f0))
 }
 
 function parseDraft(value: string, mode: 'date' | 'dateTime') {

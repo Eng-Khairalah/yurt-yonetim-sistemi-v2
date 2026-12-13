@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { CalendarDays, Check, Search, X } from 'lucide-react'
 import { api } from '../api'
+import { LatinDigitInput } from '../numeric-input'
 import { useConfirmation } from '../useConfirmation'
 import { Button, EmptyState, ErrorState, Field, LoadingState, PageTitle, PaginationBar, Panel, StatusBadge, TableFrame } from '../components'
 import { useToast } from '../useToast'
@@ -59,7 +60,7 @@ export function LeavesPage({ session }: { session: Session }) {
       </Panel>}
       {leaves.isError && <ErrorState message={leaves.error.message} />}
       <Panel className="section-gap" title={canReview ? 'Başvuru kuyruğu' : 'Başvurularım'} description={canReview ? 'Bekleyen başvurular listenin başında gösterilir.' : 'Başvuru durumunuz ve değerlendirme notları.'}>
-        <div className="toolbar"><div className="search-box"><Search size={15} /><input className="input" value={search} placeholder="Öğrenci veya izin nedeni ara…" aria-label="İzin başvurularında ara" onChange={(event) => { setSearch(event.target.value); setPage(1) }} /></div><label className="filter-select">Durum<select aria-label="İzin durumu" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1) }}><option value="">Tüm durumlar</option><option value="Pending">Bekliyor</option><option value="Approved">Onaylandı</option><option value="Rejected">Reddedildi</option><option value="Cancelled">İptal edildi</option><option value="Completed">Tamamlandı</option></select></label>{leaves.data && <span className="muted-count">{leaves.data.totalCount} başvuru</span>}</div>
+        <div className="toolbar"><div className="search-box"><Search size={15} /><LatinDigitInput className="input" value={search} placeholder="Öğrenci veya izin nedeni ara…" aria-label="İzin başvurularında ara" onChange={(event) => { setSearch(event.target.value); setPage(1) }} /></div><label className="filter-select">Durum<select aria-label="İzin durumu" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1) }}><option value="">Tüm durumlar</option><option value="Pending">Bekliyor</option><option value="Approved">Onaylandı</option><option value="Rejected">Reddedildi</option><option value="Cancelled">İptal edildi</option><option value="Completed">Tamamlandı</option></select></label>{leaves.data && <span className="muted-count">{leaves.data.totalCount} başvuru</span>}</div>
         {leaves.isPending ? <LoadingState /> : !leaves.data?.items.length ? <EmptyState title="İzin başvurusu yok" description={search || status ? 'Filtrelerinize uygun başvuru bulunamadı.' : isStudent ? 'Henüz bir izin başvurusu göndermediniz.' : 'Bekleyen veya geçmiş başvurular bulunmuyor.'} /> : (
           <>
           <TableFrame minWidth={canReview ? 940 : 780}><thead><tr>{canReview && <th>Öğrenci</th>}<th>İzin dönemi</th><th>Neden</th><th>Başvuru</th><th>Durum</th><th>Değerlendirme</th>{canReview && <th>İşlem</th>}{isStudent && <th />}</tr></thead><tbody>
