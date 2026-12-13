@@ -6,6 +6,8 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, ChevronRight, Plus, Search, UserRound, UserRoundPen } from 'lucide-react'
 import { api } from '../api'
+import { LatinDigitInput } from '../numeric-input'
+import { latinDigits } from '../latin-digits'
 import { useConfirmation } from '../useConfirmation'
 import { Button, EmptyState, ErrorState, Field, LoadingState, PageTitle, PaginationBar, Panel, StatusBadge, TableFrame } from '../components'
 import { useToast } from '../useToast'
@@ -38,7 +40,7 @@ const studentAccountSchema = z.object({
 type StudentAccountValues = z.infer<typeof studentAccountSchema>
 
 export function StudentsPage() {
-  const [search, setSearch] = useState(() => window.sessionStorage.getItem('yys-students-search') ?? '')
+  const [search, setSearch] = useState(() => latinDigits(window.sessionStorage.getItem('yys-students-search') ?? ''))
   const deferredSearch = useDeferredValue(search)
   const [page, setPage] = useState(() => {
     const savedPage = Number(window.sessionStorage.getItem('yys-students-page'))
@@ -78,7 +80,7 @@ export function StudentsPage() {
       {showCreate && <StudentCreateForm onSubmit={(values) => create.mutate(values)} onCancel={() => setShowCreate(false)} busy={create.isPending} />}
       <Panel title="Öğrenci listesi" description="Arama öğrenci numarası, ad, soyad ve e-posta alanlarında yapılır.">
         <div className="toolbar">
-          <div className="toolbar-left"><div className="search-box"><Search size={15} /><input className="input" value={search} placeholder="Öğrenci ara…" aria-label="Öğrenci ara" onChange={(event) => { setSearch(event.target.value); setPage(1) }} /></div></div>
+          <div className="toolbar-left"><div className="search-box"><Search size={15} /><LatinDigitInput className="input" value={search} placeholder="Öğrenci ara…" aria-label="Öğrenci ara" onChange={(event) => { setSearch(event.target.value); setPage(1) }} /></div></div>
           {query.data && <div className="toolbar-right"><span className="muted-count">{query.data.totalCount.toLocaleString('tr-TR')} kayıt</span></div>}
         </div>
         {query.isPending ? <LoadingState /> : query.isError ? <ErrorState message={query.error.message} /> : query.data.items.length === 0 ?
@@ -115,17 +117,17 @@ function StudentCreateForm({ onSubmit, onCancel, busy }: { onSubmit: (values: Cr
       <form onSubmit={form.handleSubmit(onSubmit)}>
         {universities.isError && <ErrorState message={universities.error.message} />}
         <div className="form-grid">
-          <Field label="Öğrenci numarası" error={form.formState.errors.studentNumber?.message}><input {...form.register('studentNumber')} autoComplete="off" /></Field>
+          <Field label="Öğrenci numarası" error={form.formState.errors.studentNumber?.message}><LatinDigitInput {...form.register('studentNumber')} autoComplete="off" /></Field>
           <Field label="Üniversite" error={form.formState.errors.universityId?.message}><select {...universityField} value={universityId}><option value="">Üniversite seçin</option>{universities.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
           <Field label="Ad" error={form.formState.errors.firstName?.message}><input {...form.register('firstName')} autoComplete="given-name" /></Field>
           <Field label="Soyad" error={form.formState.errors.lastName?.message}><input {...form.register('lastName')} autoComplete="family-name" /></Field>
           <Field label="E-posta" error={form.formState.errors.email?.message}><input type="email" {...form.register('email')} autoComplete="email" /></Field>
-          <Field label="Telefon"><input type="tel" {...form.register('phone')} autoComplete="tel" /></Field>
+          <Field label="Telefon"><LatinDigitInput type="tel" {...form.register('phone')} autoComplete="tel" /></Field>
           <Field label="Bölüm"><select {...form.register('departmentId')} value={departmentId} disabled={!universityId || departments.isPending}><option value="">Bölüm seçin (isteğe bağlı)</option>{departments.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
           <Controller control={form.control} name="enrollmentDate" render={({ field }) => <LocalizedDateField label="Üniversite kayıt tarihi" value={field.value} onChange={field.onChange} required error={form.formState.errors.enrollmentDate?.message} />} />
           <Controller control={form.control} name="dateOfBirth" render={({ field }) => <LocalizedDateField label="Doğum tarihi (isteğe bağlı)" value={field.value} onChange={field.onChange} minDate="1900-01-01" maxDate={todayUtcDate()} clearable showTodayButton={false} />} />
           <Field label="Acil durumda aranacak kişi"><input {...form.register('emergencyContactName')} /></Field>
-          <Field label="Acil kişi telefonu"><input type="tel" {...form.register('emergencyContactPhone')} /></Field>
+          <Field label="Acil kişi telefonu"><LatinDigitInput type="tel" {...form.register('emergencyContactPhone')} /></Field>
         </div>
         <div className="form-actions"><Button type="button" variant="secondary" onClick={onCancel}>Vazgeç</Button><Button type="submit" disabled={busy || universities.isPending}>{busy ? 'Kaydediliyor…' : 'Öğrenciyi kaydet'}</Button></div>
       </form>
@@ -233,7 +235,7 @@ function ProfileFields({ student, isStaff }: { student: Student; isStaff: boolea
 
 function StudentEditForm({ student, onSubmit, onCancel, busy }: { student: Student; onSubmit: (values: UpdateValues) => void; onCancel: () => void; busy: boolean }) {
   const universities = useQuery({ queryKey: ['universities'], queryFn: api.universities })
-  const form = useForm<UpdateValues>({ resolver: zodResolver(updateSchema), defaultValues: { firstName: student.firstName, lastName: student.lastName, email: student.email, phone: student.phone ?? '', universityId: String(student.universityId), departmentId: student.departmentId ? String(student.departmentId) : '', enrollmentDate: student.enrollmentDate, dateOfBirth: student.dateOfBirth ?? '', emergencyContactName: student.emergencyContactName ?? '', emergencyContactPhone: student.emergencyContactPhone ?? '', rowVersion: student.rowVersion } })
+  const form = useForm<UpdateValues>({ resolver: zodResolver(updateSchema), defaultValues: { firstName: student.firstName, lastName: student.lastName, email: student.email, phone: latinDigits(student.phone ?? ''), universityId: String(student.universityId), departmentId: student.departmentId ? String(student.departmentId) : '', enrollmentDate: student.enrollmentDate, dateOfBirth: student.dateOfBirth ?? '', emergencyContactName: student.emergencyContactName ?? '', emergencyContactPhone: latinDigits(student.emergencyContactPhone ?? ''), rowVersion: student.rowVersion } })
   const universityId = useWatch({ control: form.control, name: 'universityId' })
   const departmentId = useWatch({ control: form.control, name: 'departmentId' })
   const universityField = form.register('universityId', { onChange: (event) => {
@@ -245,13 +247,13 @@ function StudentEditForm({ student, onSubmit, onCancel, busy }: { student: Stude
       <Field label="Ad" error={form.formState.errors.firstName?.message}><input {...form.register('firstName')} /></Field>
       <Field label="Soyad" error={form.formState.errors.lastName?.message}><input {...form.register('lastName')} /></Field>
       <Field label="E-posta" error={form.formState.errors.email?.message}><input type="email" {...form.register('email')} /></Field>
-      <Field label="Telefon"><input {...form.register('phone')} /></Field>
+      <Field label="Telefon"><LatinDigitInput type="tel" {...form.register('phone')} /></Field>
       <Field label="Üniversite"><select {...universityField} value={universityId}><option value="">Seçin</option>{universities.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
       <Field label="Bölüm"><select {...form.register('departmentId')} value={departmentId} disabled={!universityId}><option value="">Seçin</option>{departments.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
       <Controller control={form.control} name="enrollmentDate" render={({ field }) => <LocalizedDateField label="Kayıt tarihi" value={field.value} onChange={field.onChange} required />} />
       <Controller control={form.control} name="dateOfBirth" render={({ field }) => <LocalizedDateField label="Doğum tarihi (isteğe bağlı)" value={field.value} onChange={field.onChange} minDate="1900-01-01" maxDate={todayUtcDate()} clearable showTodayButton={false} />} />
       <Field label="Acil kişi"><input {...form.register('emergencyContactName')} /></Field>
-      <Field label="Acil kişi telefonu"><input {...form.register('emergencyContactPhone')} /></Field>
+      <Field label="Acil kişi telefonu"><LatinDigitInput type="tel" {...form.register('emergencyContactPhone')} /></Field>
     </div>
     <div className="form-actions"><Button type="button" variant="secondary" onClick={onCancel}>Vazgeç</Button><Button disabled={busy}>{busy ? 'Kaydediliyor…' : 'Değişiklikleri kaydet'}</Button></div>
   </form>

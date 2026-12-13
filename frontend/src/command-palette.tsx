@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Search, UserRound, X, type LucideIcon } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { api } from './api'
+import { LatinDigitInput } from './numeric-input'
 import type { RoleCode } from './types'
 
 export type CommandPage = { to: string; label: string; group: string; icon: LucideIcon }
@@ -117,7 +118,7 @@ export function CommandPalette({ open, onClose, pages, allowStudentSearch, roles
         <h2 className="sr-only" id={`${inputId}-title`}>Hızlı arama ve gezinme</h2>
         <div className="command-search">
           <Search size={19} aria-hidden="true" />
-          <input
+          <LatinDigitInput
             id={inputId}
             role="combobox"
             aria-label="Sayfaları ve öğrencileri ara"

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleDollarSign, CreditCard, Plus, ReceiptText, RotateCcw, Search } from 'lucide-react'
 import { api } from '../api'
+import { LatinDigitInput, NumericInput } from '../numeric-input'
 import { useConfirmation } from '../useConfirmation'
 import { Button, EmptyState, ErrorState, Field, LoadingState, MetricCard, PageTitle, PaginationBar, Panel, StatusBadge, TableFrame } from '../components'
 import { useToast } from '../useToast'
@@ -70,7 +71,7 @@ export function FinancePage({ session }: { session: Session }) {
         void confirm({ title: 'Ödeme ters kaydı oluşturulsun mu?', description: 'Düzeltme için yeni bir ters kayıt hazırlanacak; önceki tahsilat değiştirilmez.', affectedRecord: 'Makbuz ' + reversalPayment.receiptNumber, currentState: money(reversalPayment.amount) + ' tutarında kayıtlı ödeme', proposedState: 'Yeni ters kayıt oluşturulacak', consequences: 'Önceki ödeme geçmişte korunur; açık bakiye yeniden hesaplanır.', tone: 'danger' }).then((accepted) => { if (accepted) reversePayment.mutate({ paymentId: reversalPayment.paymentId, ...values }) })
       }} />}
       <Panel className="section-gap" title="Ücret bakiyeleri" description="Öğrenci ve vade bazında tahakkuk, tahsilat ve kalan tutar">
-        <div className="toolbar"><div className="search-box"><Search size={15} /><input className="input" value={search} onChange={(event) => { setSearch(event.target.value); setBalancePage(1) }} placeholder="Öğrenci veya ücret ara…" aria-label="Ücret bakiyesi ara" /></div>{balances.data && <span className="muted-count">{balances.data.totalCount} kayıt</span>}</div>
+        <div className="toolbar"><div className="search-box"><Search size={15} /><LatinDigitInput className="input" value={search} onChange={(event) => { setSearch(event.target.value); setBalancePage(1) }} placeholder="Öğrenci veya ücret ara…" aria-label="Ücret bakiyesi ara" /></div>{balances.data && <span className="muted-count">{balances.data.totalCount} kayıt</span>}</div>
         {balances.isPending ? <LoadingState /> : !balances.data?.items.length ? <EmptyState title="Ücret kaydı yok" description="Eşleşen ücret veya bakiye kaydı bulunamadı." /> : (
           <>
           <TableFrame minWidth={920}><thead><tr><th>Öğrenci</th><th>Ücret</th><th>Vade</th><th>Tutar</th><th>Tahsilat</th><th>Bakiye</th><th>Durum</th>{canManage && <th />}</tr></thead><tbody>
@@ -86,7 +87,7 @@ export function FinancePage({ session }: { session: Session }) {
         )}
       </Panel>
       <Panel className="section-gap" title="Ödeme defteri" description="Tahsilatlar ve ters kayıtlar. Düzeltmeler yeni bir kayıt ekler; kaynak ödeme değiştirilmez.">
-        <div className="toolbar"><div className="search-box"><Search size={15} /><input className="input" value={paymentSearch} onChange={(event) => { setPaymentSearch(event.target.value); setPaymentPage(1) }} placeholder="Öğrenci, makbuz veya ücret ara…" aria-label="Ödeme hareketlerinde ara" /></div>{payments.data && <span className="muted-count">{payments.data.totalCount} hareket</span>}</div>
+        <div className="toolbar"><div className="search-box"><Search size={15} /><LatinDigitInput className="input" value={paymentSearch} onChange={(event) => { setPaymentSearch(event.target.value); setPaymentPage(1) }} placeholder="Öğrenci, makbuz veya ücret ara…" aria-label="Ödeme hareketlerinde ara" /></div>{payments.data && <span className="muted-count">{payments.data.totalCount} hareket</span>}</div>
         {payments.isPending ? <LoadingState /> : payments.isError ? <ErrorState message={payments.error.message} /> : !payments.data.items.length ? <EmptyState title="Ödeme hareketi yok" description={paymentSearch ? 'Aramanıza uygun ödeme hareketi yok.' : 'Kaydedilen tahsilatlar ve ters kayıtlar burada listelenir.'} /> : <>
         <TableFrame minWidth={1050}><thead><tr><th>Tarih</th><th>Öğrenci</th><th>Makbuz</th><th>Ücret</th><th>Yöntem</th><th>Tutar</th><th>Tür</th>{canManage && <th>İşlem</th>}</tr></thead><tbody>{payments.data.items.map((item) => <tr key={item.paymentId}>
           <td>{date(item.paidAtUtc)}</td><td><Link className="table-link" to={`/students/${item.studentId}`}><span className="cell-primary">{item.studentName}</span><span className="cell-secondary">{item.studentNumber}</span></Link></td>
@@ -110,7 +111,7 @@ function FeeForm({ types, busy, onSubmit, onCancel }: { types: { feeTypeId: numb
       <Field label="Öğrenci"><SearchableStudentSelect value={values.studentId} onChange={(studentId) => setValues({ ...values, studentId })} required /></Field>
       <Field label="Ücret türü"><select required value={values.feeTypeId} onChange={(event) => setValues({ ...values, feeTypeId: event.target.value })}><option value="">Tür seçin</option>{types.map((type) => <option key={type.feeTypeId} value={type.feeTypeId}>{type.nameTr}</option>)}</select></Field>
       <Field label="Açıklama"><input required maxLength={240} value={values.description} onChange={(event) => setValues({ ...values, description: event.target.value })} placeholder="Örn. Eylül 2026 yurt ücreti" /></Field>
-      <Field label="Tutar (₺)"><input required type="number" step="0.01" min="0.01" value={values.amount} onChange={(event) => setValues({ ...values, amount: event.target.value })} /></Field>
+      <Field label="Tutar (₺)"><NumericInput min={0.01} max={9_999_999_999.99} step={0.01} value={values.amount} onValueChange={(amount) => setValues({ ...values, amount })} /></Field>
       <LocalizedDateField label="Son ödeme tarihi" required value={values.dueDate} onChange={(value) => setValues({ ...values, dueDate: value })} />
       <div className="form-actions"><Button type="button" variant="secondary" onClick={onCancel}>Vazgeç</Button><Button disabled={busy || !types.length || !values.studentId}>{busy ? 'Kaydediliyor…' : 'Ücreti kaydet'}</Button></div>
     </form>
@@ -121,9 +122,9 @@ function PaymentForm({ fee, busy, onSubmit, onCancel }: { fee: FeeBalance; busy:
   const [values, setValues] = useState<PaymentValues>({ studentFeeId: String(fee.studentFeeId), amount: String(Math.max(0, fee.balance).toFixed(2)), paymentMethod: 'BankTransfer', receiptNumber: '', note: '' })
   return <Panel className="section-gap" title="Tahsilat kaydet" description={`${fee.firstName} ${fee.lastName} · ${fee.description} · Kalan ${money(fee.balance)}`}>
     <form className="form-grid" onSubmit={(event) => { event.preventDefault(); onSubmit(values) }}>
-      <Field label="Ödeme tutarı (₺)"><input required type="number" step="0.01" min="0.01" max={fee.balance} value={values.amount} onChange={(event) => setValues({ ...values, amount: event.target.value })} /></Field>
+      <Field label="Ödeme tutarı (₺)"><NumericInput min={0.01} max={fee.balance} step={0.01} value={values.amount} onValueChange={(amount) => setValues({ ...values, amount })} /></Field>
       <Field label="Ödeme yöntemi"><select value={values.paymentMethod} onChange={(event) => setValues({ ...values, paymentMethod: event.target.value })}><option value="BankTransfer">Banka transferi</option><option value="Cash">Nakit</option><option value="Card">Kart</option><option value="Other">Diğer</option></select></Field>
-      <Field label="Makbuz numarası"><input required maxLength={40} value={values.receiptNumber} onChange={(event) => setValues({ ...values, receiptNumber: event.target.value })} /></Field>
+      <Field label="Makbuz numarası"><LatinDigitInput required maxLength={40} value={values.receiptNumber} onChange={(event) => setValues({ ...values, receiptNumber: event.target.value })} /></Field>
       <Field label="Not (isteğe bağlı)"><input maxLength={240} value={values.note} onChange={(event) => setValues({ ...values, note: event.target.value })} /></Field>
       <div className="form-actions span-two"><Button type="button" variant="secondary" onClick={onCancel}>Vazgeç</Button><Button disabled={busy || Number(values.amount) > fee.balance}>{busy ? 'Kaydediliyor…' : 'Ödemeyi kaydet'}</Button></div>
     </form>
@@ -135,7 +136,7 @@ function ReversalForm({ payment, busy, onSubmit, onCancel }: { payment: PaymentR
   const [values, setValues] = useState<ReversalValues>({ receiptNumber: '', reason: '' })
   return <Panel className="section-gap" title="Ödeme düzeltmesi" description={`${payment.studentName} · ${payment.receiptNumber} · ${money(payment.amount)}. Ters kayıt aynı tutar üzerinden oluşturulur.`}>
     <form className="form-grid" onSubmit={(event) => { event.preventDefault(); onSubmit(values) }}>
-      <Field label="Yeni ters kayıt makbuzu"><input required maxLength={40} value={values.receiptNumber} onChange={(event) => setValues({ ...values, receiptNumber: event.target.value })} /></Field>
+      <Field label="Yeni ters kayıt makbuzu"><LatinDigitInput required maxLength={40} value={values.receiptNumber} onChange={(event) => setValues({ ...values, receiptNumber: event.target.value })} /></Field>
       <Field label="Düzeltme nedeni"><input required minLength={2} maxLength={240} value={values.reason} onChange={(event) => setValues({ ...values, reason: event.target.value })} /></Field>
       <div className="form-actions span-two"><Button type="button" variant="secondary" onClick={onCancel}>Vazgeç</Button><Button variant="danger" disabled={busy || !values.receiptNumber.trim() || values.reason.trim().length < 2}>{busy ? 'İşleniyor…' : 'Ters kaydı oluştur'}</Button></div>
     </form>

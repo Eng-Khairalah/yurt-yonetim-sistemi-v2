@@ -2,6 +2,7 @@ import { useDeferredValue, useId, useState, type KeyboardEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { api } from './api'
+import { LatinDigitInput } from './numeric-input'
 import type { StudentLookup } from './types'
 
 type Props = {
@@ -60,7 +61,7 @@ export function SearchableStudentSelect({ value, onChange, required = false, pla
   return <div className="student-combobox">
     <div className="student-combobox-input">
       <Search size={15} aria-hidden="true" />
-      <input
+      <LatinDigitInput
         role="combobox"
         aria-label="Öğrenci"
         aria-autocomplete="list"

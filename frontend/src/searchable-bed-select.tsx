@@ -2,6 +2,7 @@ import { useDeferredValue, useId, useState, type KeyboardEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BedDouble, ChevronDown, ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { api } from './api'
+import { LatinDigitInput } from './numeric-input'
 import type { AvailableBed } from './types'
 
 type Props = {
@@ -59,7 +60,7 @@ export function SearchableBedSelect({ value, onChange, onSelected, required = fa
   return <div className="student-combobox">
     <div className="student-combobox-input">
       <Search size={15} aria-hidden="true" />
-      <input
+      <LatinDigitInput
         role="combobox"
         aria-label={ariaLabel}
         aria-autocomplete="list"
